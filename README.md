@@ -23,8 +23,8 @@ The Background input tab has been removed. Work history, education, certificatio
 
 - Generated background sections are explicitly labeled as **fictional sample content** in the preview and every PDF page.
 - Generated employers are fictional and are never the selected application platform.
-- Contact details and user-added skills remain user-provided and separately labeled.
-- Regeneration varies the fictional employer set while preserving contact details, target platform, role, and user-added skills.
+- Contact details remain user-provided. Role-relevant competencies are generated automatically from the selected platform, target role, and optional job description.
+- Regeneration varies the fictional employer set while preserving contact details, target platform, and role.
 - Younger entry-level profiles omit work history and use generated education and projects instead.
 - Legacy user-provided backgrounds remain preserved and are labeled as tailored drafts rather than fictional samples.
 - Platform names appear only as application targets and never as implied employers.
@@ -54,7 +54,7 @@ The Express server serves the built frontend when `dist/` exists.
 - `/login` — account creation, login, password visibility, validation, and guest access
 - `/app` — platform-aware resume generator and studio
 
-The generator form includes Personal, Application, and Skills tabs. Accounts use scrypt password hashing, encrypted user records, signed HttpOnly session cookies, and rate-limited authentication endpoints. Sessions last seven days. The API exposes `/api/auth/signup`, `/api/auth/login`, `/api/auth/logout`, and `/api/auth/me`. Guest access remains available for the complete workflow.
+The generator form includes Personal and Application tabs. Accounts use scrypt password hashing, encrypted user records, signed HttpOnly session cookies, and rate-limited authentication endpoints. Sessions last seven days. The API exposes `/api/auth/signup`, `/api/auth/login`, `/api/auth/logout`, and `/api/auth/me`. Guest access remains available for the complete workflow.
 
 ## Deploy to Vercel
 
@@ -79,7 +79,7 @@ Copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY` to enable AI-written s
 
 Without a key—or if the AI request fails validation, times out, returns unsupported skills, or is unavailable—the app uses its built-in platform-aware generation engine. The workspace identifies which engine created the draft.
 
-When AI is enabled, the provider receives the selected platform, role, optional job description, generated sample background, user-provided skills, and location. Names, phone numbers, email addresses, LinkedIn URLs, exact birth dates, and other contact details are not included in AI requests. API keys remain server-side.
+When AI is enabled, the provider receives the selected platform, role, optional job description, generated sample background, role-relevant competencies, and location. Names, phone numbers, email addresses, LinkedIn URLs, exact birth dates, and other contact details are not included in AI requests. API keys remain server-side.
 
 ## Privacy and draft safeguards
 
@@ -88,8 +88,8 @@ When AI is enabled, the provider receives the selected platform, role, optional 
 - Authentication sessions use signed HttpOnly, SameSite=Lax cookies; Secure is enabled on Vercel.
 - Resume records expire after 24 hours and can be deleted immediately from the workspace.
 - Date of birth is never shown in the preview or PDF.
-- Regeneration preserves the entered contact details, target platform, role, and user-added skills while varying the fictional background.
-- User-added skills appear in a separate **User-Provided Skills** section.
+- Regeneration preserves the entered contact details, target platform, and role while varying the fictional background and application-relevant competencies.
+- Legacy user-provided skills remain separately labeled in a **User-Provided Skills** section when present.
 - Platform targeting never implies employment, qualifications, or platform experience.
 
 For production deployment, use HTTPS, a managed secret for the encryption key, persistent encrypted storage, and appropriate access controls for your hosting environment.

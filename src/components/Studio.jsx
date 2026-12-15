@@ -59,7 +59,7 @@ export default function Studio({ resume, variants = [], onVariantChange, templat
 
           <section className="sidebar-card sample-info-card">
             <div className="sample-info-icon"><ShieldCheck size={19} /></div>
-            <div><h3>{generatedBackground ? 'Fictional sample background.' : 'Draft, not a credential.'}</h3><p>{generatedBackground ? 'Employment, education, certifications, and projects are generated fictional samples. Contact details and user-added skills remain user-provided.' : 'Work history, education, and certifications come only from your input. Platform targeting never implies platform employment.'}</p></div>
+            <div><h3>{generatedBackground ? 'Fictional sample background.' : 'Draft, not a credential.'}</h3><p>{generatedBackground ? 'Employment, education, certifications, projects, and competencies are generated fictional samples. Contact details remain user-provided.' : 'Work history, education, and certifications come only from your input. Platform targeting never implies platform employment.'}</p></div>
             <button type="button" onClick={onDelete}><Trash2 size={13} />Delete stored resume</button>
           </section>
         </aside>

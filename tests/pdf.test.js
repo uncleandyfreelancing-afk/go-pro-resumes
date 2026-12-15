@@ -84,14 +84,14 @@ test('young entry-level profiles omit work history while retaining generated edu
 });
 
 test('user-provided skills are included and clearly labeled in the PDF', async () => {
-  const profile = generateLocalProfile({ personal: validPersonal, target });
-  const buffer = await createResumePdf({ personal: validPersonal, profile, template: 'modern' });
+  const profile = generateLocalProfile({ personal: experiencedPersonal, target });
+  const buffer = await createResumePdf({ personal: experiencedPersonal, profile, template: 'modern' });
   const pages = await inspectPdf(buffer);
   const text = pages.map((page) => page.text).join(' ');
   assert.match(text, /USER-PROVIDED SKILLS/i);
   assert.match(text, /Writing/);
   assert.match(text, /Excel/);
-  assert.match(text, /Fictional background generated for sample purposes/);
+  assert.match(text, /User-provided background only/);
 });
 
 test('long user-provided backgrounds paginate with continuation labels and page numbers', async () => {

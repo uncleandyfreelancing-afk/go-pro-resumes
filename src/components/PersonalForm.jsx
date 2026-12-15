@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, BriefcaseBusiness, CalendarDays, Code2, Linkedin, LockKeyhole, Mail, MapPin, Phone, Plus, Sparkles, UserRound, Wrench, X } from 'lucide-react';
+import { ArrowRight, CalendarDays, Linkedin, LockKeyhole, Mail, MapPin, Phone, Sparkles, UserRound } from 'lucide-react';
 import ApplicationFields from './ApplicationFields.jsx';
 
 export const emptyForm = {
@@ -53,70 +53,13 @@ function Field({ id, label, icon: Icon, error, hint, className = '', ...inputPro
   );
 }
 
-function SkillInput({ id, label, icon: Icon, placeholder, skills, onChange, disabled }) {
-  const [text, setText] = useState('');
-  const [error, setError] = useState('');
-
-  function addSkills() {
-    const additions = text.split(',').map((skill) => skill.trim()).filter(Boolean);
-    if (!additions.length) return;
-    if (additions.some((skill) => skill.length > 50)) {
-      setError('Skills must be 50 characters or fewer.');
-      return;
-    }
-    const existing = new Set(skills.map((skill) => skill.toLowerCase()));
-    const unique = additions.filter((skill) => !existing.has(skill.toLowerCase()));
-    if (skills.length + unique.length > 12) {
-      setError('Add no more than 12 skills per category.');
-      return;
-    }
-    onChange([...skills, ...unique]);
-    setText('');
-    setError(unique.length < additions.length ? 'Duplicate skills were skipped.' : '');
-  }
-
-  return (
-    <div className="skill-group">
-      <div className="field-label-row">
-        <label htmlFor={id}><Icon size={14} />{label}</label>
-        <span>{skills.length}/12</span>
-      </div>
-      <div className="skill-input-row">
-        <input
-          id={id}
-          value={text}
-          onChange={(event) => { setText(event.target.value); setError(''); }}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ',') {
-              event.preventDefault();
-              addSkills();
-            }
-          }}
-          onBlur={addSkills}
-          placeholder={placeholder}
-          disabled={disabled}
-        />
-        <button type="button" onClick={addSkills} disabled={disabled || !text.trim()} aria-label={`Add ${label.toLowerCase()}`}><Plus size={15} />Add</button>
-      </div>
-      <p className="skill-input-hint">Press Enter or use commas to add several.</p>
-      {error && <p className="field-error">{error}</p>}
-      {skills.length > 0 && <div className="skill-chips" aria-label={`${label} added`}>
-        {skills.map((skill) => <span className="skill-chip" key={skill}>{skill}<button type="button" onClick={() => onChange(skills.filter((item) => item !== skill))} aria-label={`Remove ${skill}`} disabled={disabled}><X size={11} /></button></span>)}
-      </div>}
-    </div>
-  );
-}
-
 export default function PersonalForm({ values, onChange, onSubmit, loading, serverErrors }) {
   const [localErrors, setLocalErrors] = useState({});
   const [activeTab, setActiveTab] = useState('personal');
   const errors = { ...localErrors, ...serverErrors };
-  const skills = { core: [], technical: [], tools: [], ...values.skills };
   const applicationValues = { ...values, platforms: values.platforms || [], role: values.role || 'ai-trainer', customRole: values.customRole || '', jobDescription: values.jobDescription || '' };
-  const skillCount = Object.values(skills).reduce((total, list) => total + list.length, 0);
 
   useEffect(() => {
-    if (serverErrors.skills) setActiveTab('skills');
     if (serverErrors.platforms || serverErrors.customRole || serverErrors.jobDescription) setActiveTab('application');
   }, [serverErrors]);
 
@@ -137,10 +80,6 @@ export default function PersonalForm({ values, onChange, onSubmit, loading, serv
     if (localErrors[event.target.name]) setLocalErrors({ ...localErrors, [event.target.name]: undefined });
   }
 
-  function updateSkills(category, nextSkills) {
-    onChange({ ...values, skills: { ...skills, [category]: nextSkills } });
-  }
-
   function updateApplication(field, value) {
     onChange({ ...values, [field]: value });
   }
@@ -152,14 +91,13 @@ export default function PersonalForm({ values, onChange, onSubmit, loading, serv
         <div>
           <span className="eyebrow">START WITH THE ESSENTIALS</span>
           <h2>Tell us about you.</h2>
-          <p>Your details. Your platforms. Automatic sample background.</p>
+          <p>Your details. Your platforms. Automatic background and skills.</p>
         </div>
       </div>
 
       <div className="form-tabs" role="tablist" aria-label="Resume input sections">
         <button id="personal-tab" type="button" role="tab" aria-selected={activeTab === 'personal'} aria-controls="personal-panel" className={activeTab === 'personal' ? 'active' : ''} onClick={() => setActiveTab('personal')}>Personal</button>
         <button id="application-tab" type="button" role="tab" aria-selected={activeTab === 'application'} aria-controls="application-panel" className={activeTab === 'application' ? 'active' : ''} onClick={() => setActiveTab('application')}>Application{applicationValues.platforms.length > 0 && <span className="skill-tab-count">{applicationValues.platforms.length}</span>}</button>
-        <button id="skills-tab" type="button" role="tab" aria-selected={activeTab === 'skills'} aria-controls="skills-panel" className={activeTab === 'skills' ? 'active' : ''} onClick={() => setActiveTab('skills')}>Skills{skillCount > 0 && <span className="skill-tab-count">{skillCount}</span>}</button>
       </div>
 
       {activeTab === 'personal' && <div id="personal-panel" role="tabpanel" aria-labelledby="personal-tab">
@@ -178,15 +116,6 @@ export default function PersonalForm({ values, onChange, onSubmit, loading, serv
 
       {activeTab === 'application' && <div id="application-panel" role="tabpanel" aria-labelledby="application-tab" className="application-panel">
         <ApplicationFields values={applicationValues} onChange={updateApplication} errors={errors} disabled={loading} />
-      </div>}
-
-      {activeTab === 'skills' && <div id="skills-panel" role="tabpanel" aria-labelledby="skills-tab" className="skills-panel">
-        <div className="skills-panel-intro"><strong>Make the sample more relevant.</strong><p>Add skills you want included. They’ll be labeled as user-provided and preserved when you regenerate.</p></div>
-        <SkillInput id="core-skills" label="Core skills" icon={BriefcaseBusiness} placeholder="e.g. Project management" skills={skills.core} onChange={(next) => updateSkills('core', next)} disabled={loading} />
-        <SkillInput id="technical-skills" label="Technical skills" icon={Code2} placeholder="e.g. React, SQL, Excel" skills={skills.technical} onChange={(next) => updateSkills('technical', next)} disabled={loading} />
-        <SkillInput id="tool-skills" label="Tools & platforms" icon={Wrench} placeholder="e.g. Figma, Salesforce" skills={skills.tools} onChange={(next) => updateSkills('tools', next)} disabled={loading} />
-        {errors.skills && <p className="field-error">{errors.skills}</p>}
-        <p className="skills-optional-note">Optional. Leave these blank for a fully generated skills section.</p>
       </div>}
 
       {errors.form && <div className="form-error-banner" role="alert">{errors.form}</div>}

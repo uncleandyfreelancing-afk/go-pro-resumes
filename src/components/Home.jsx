@@ -106,7 +106,7 @@ export default function Home({ form, setForm, onGenerate, loading, errors, onOpe
             <h3>Make it yours</h3><p>Switch templates, regenerate for a fresh career path, and download a polished multi-page PDF.</p>
           </article>
         </div>
-        <div className="fiction-notice"><ShieldCheck size={22} /><div><strong>Automatic, clearly labeled background.</strong><span>Employment, education, certifications, and projects are generated as fictional samples. Contact details and user-added skills remain user-provided. Platform selection never implies platform experience.</span></div></div>
+        <div className="fiction-notice"><ShieldCheck size={22} /><div><strong>Automatic, clearly labeled background.</strong><span>Employment, education, certifications, and projects are generated as fictional samples. Contact details remain user-provided; background and competencies are generated samples. Platform selection never implies platform experience.</span></div></div>
       </section>
 
       <section className="bottom-cta page-shell">

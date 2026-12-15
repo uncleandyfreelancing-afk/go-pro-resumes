@@ -260,7 +260,7 @@ export function createResumePdf({ personal, profile, template = 'modern' }) {
       doc.moveTo(MARGIN, 750).lineTo(PAGE_WIDTH - MARGIN, 750).lineWidth(0.45).strokeColor('#d9dce3').stroke();
       doc.fillColor('#737986').font('Helvetica').fontSize(7.2).text(
         generatedBackground
-          ? 'Fictional background generated for sample purposes; contact details and user-provided skills came from the form.'
+          ? 'Fictional background and competencies generated for sample purposes; contact details came from the form.'
           : 'Tailored draft. User-provided background only; platform targeting does not imply employment or qualifications.',
         MARGIN,
         758,

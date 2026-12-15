@@ -15,7 +15,7 @@ export const validPersonal = {
   email: 'jordan@example.com',
   linkedin: 'https://www.linkedin.com/in/jordan-sample',
   location: 'Austin, TX',
-  skills: { core: ['Writing', 'Editing'], technical: ['Excel'], tools: ['Google Docs'] },
+  skills: { core: [], technical: [], tools: [] },
   platforms: ['outlier'],
   role: 'ai-response-evaluator',
   customRole: '',
@@ -32,6 +32,7 @@ export const validPersonal = {
 
 export const experiencedPersonal = {
   ...validPersonal,
+  skills: { core: ['Writing', 'Editing'], technical: ['Excel'], tools: ['Google Docs'] },
   background: {
     ...validPersonal.background,
     hasExperience: true,

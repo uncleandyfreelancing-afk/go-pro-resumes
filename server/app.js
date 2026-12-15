@@ -38,7 +38,7 @@ function publicResume(record) {
     fictional: Boolean(record.profile.generatedBackground),
     draft: true,
     notice: record.profile.generatedBackground
-      ? 'Employment, education, certifications, and projects are fictional generated samples. Contact details and user-added skills are user-provided.'
+      ? 'Employment, education, certifications, projects, and competencies are fictional generated samples. Contact details are user-provided.'
       : 'Background comes from user input. Platform targeting does not imply employment or qualifications.',
     template: record.template,
   };

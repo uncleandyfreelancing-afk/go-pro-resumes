@@ -79,6 +79,7 @@ test('job descriptions guide focus without turning requirements into user qualif
   const target = makeTarget({ jobDescription: 'We need fact-checking, analytical reasoning, and Python coding experience.' });
   const profile = generateLocalProfile({ personal: validPersonal, target });
   assert.match(profile.summary, /fact-checking|stated role requirements/i);
+  assert.equal(profile.skills.core[0], 'fact-checking');
   assert.equal(profile.skills.technical.includes('Python'), false);
   assert.equal(profile.skills.tools.includes('Outlier'), false);
 });
@@ -91,10 +92,11 @@ test('generation input requires platforms, custom role names, and complete work 
 });
 
 test('personal validation normalizes contact details and preserves user skills', () => {
-  const result = personalSchema.parse({ ...validPersonal, email: 'JORDAN@example.com' });
+  const customSkills = { core: ['Writing'], technical: ['Excel'], tools: ['Google Docs'] };
+  const result = personalSchema.parse({ ...validPersonal, email: 'JORDAN@example.com', skills: customSkills });
   assert.equal(result.email, 'jordan@example.com');
   assert.equal(result.phone, '+1 (555) 010-0199');
-  assert.deepEqual(result.skills, validPersonal.skills);
+  assert.deepEqual(result.skills, customSkills);
   assert.equal(personalSchema.safeParse({ ...validPersonal, linkedin: 'https://example.com/in/jordan' }).success, false);
   assert.equal(personalSchema.safeParse({ ...validPersonal, skills: { core: Array(13).fill('Skill') } }).success, false);
 });
