@@ -15,7 +15,7 @@ export default function LandingPage() {
       <header className="landing-header">
         <nav className="navbar page-shell" aria-label="Landing navigation">
           <Link className="brand" to="/" aria-label="Go Pro Resumes home">
-            <span className="brand-mark"><Sparkles size={20} /></span><span className="brand-word">go pro</span><span className="brand-divider" /><span className="brand-subtitle">RESUMES</span>
+            <img className="brand-logo" src="/logo.png" alt="Go Pro Resumes" />
           </Link>
           <div className="nav-links"><a href="#features">Features</a><a href="#templates">Templates</a><a href="#how-it-works">How it works</a></div>
           <div className="nav-actions">
@@ -77,7 +77,7 @@ export default function LandingPage() {
         <section className="landing-bottom-cta page-shell"><div><span className="eyebrow">READY WHEN YOU ARE</span><h2>Your next resume starts here.</h2><p>Five simple fields. Seventeen professions. Endless fictional possibilities.</p></div><Link className="landing-primary-cta" to={user ? '/app' : '/login'}>Create my resume<ArrowRight size={18} /></Link></section>
       </main>
 
-      <footer className="site-footer page-shell"><div className="footer-brand"><span className="brand-mark small"><Sparkles size={17} /></span><strong>go pro</strong><span>Resumes</span></div><p>Fictional resume samples for design, testing, and inspiration.</p><span>Personal details expire after 24 hours.</span></footer>
+      <footer className="site-footer page-shell"><div className="footer-brand"><img className="footer-logo" src="/logo.png" alt="Go Pro Resumes" /></div><p>Fictional resume samples for design, testing, and inspiration.</p><span>Personal details expire after 24 hours.</span></footer>
     </div>
   );
 }

@@ -62,7 +62,7 @@ export default function AuthPage() {
   return (
     <div className="auth-page">
       <section className="auth-panel">
-        <Link className="brand auth-brand" to="/" aria-label="Go Pro Resumes home"><span className="brand-mark"><Sparkles size={20} /></span><span className="brand-word">go pro</span><span className="brand-divider" /><span className="brand-subtitle">RESUMES</span></Link>
+        <Link className="brand auth-brand" to="/" aria-label="Go Pro Resumes home"><img className="brand-logo" src="/logo-light.png" alt="Go Pro Resumes" /></Link>
         <div className="auth-panel-content">
           <span className="auth-panel-eyebrow"><Sparkles size={14} />YOUR CAREER STORY STARTS HERE</span>
           <h1>A smarter resume is just a few clicks away.</h1>

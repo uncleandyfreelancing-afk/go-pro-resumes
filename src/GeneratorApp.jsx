@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AlertCircle, ArrowRight, CheckCircle2, FlaskConical, LogOut, Sparkles, UserRound, X } from 'lucide-react';
+import { AlertCircle, ArrowRight, CheckCircle2, FlaskConical, LogOut, UserRound, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from './auth.jsx';
 import Home from './components/Home.jsx';
@@ -15,10 +15,7 @@ function Navbar({ studio, onHome, onOpenSample, onEdit }) {
     <header className={`site-header ${studio ? 'studio-header' : ''}`}>
       <nav className="navbar page-shell wide-shell" aria-label="Main navigation">
         <button className="brand" type="button" onClick={onHome} aria-label="Go Pro Resumes home">
-          <span className="brand-mark"><Sparkles size={20} strokeWidth={2.2} /></span>
-          <span className="brand-word">go pro</span>
-          <span className="brand-divider" />
-          <span className="brand-subtitle">RESUMES</span>
+          <img className="brand-logo" src="/logo.png" alt="Go Pro Resumes" />
         </button>
         {!studio && <div className="nav-links"><a href="#generator">Generator</a><a href="#templates">Templates</a><a href="#how-it-works">How it works</a></div>}
         {studio && <div className="studio-nav-status"><span className="live-dot" />SAMPLE WORKSPACE</div>}

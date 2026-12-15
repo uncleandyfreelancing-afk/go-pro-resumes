@@ -34,6 +34,9 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 .site-header { position: sticky; top: 0; z-index: 50; background: rgba(248, 249, 252, .88); border-bottom: 1px solid rgba(224, 226, 235, .8); backdrop-filter: blur(18px); }
 .navbar { height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; border: 0; background: transparent; color: var(--ink); padding: 0; flex-shrink: 0; }
+.brand-logo { display: block; width: auto; height: 56px; object-fit: contain; }
+.auth-brand .brand-logo { height: 60px; }
+.footer-logo { display: block; width: auto; height: 42px; object-fit: contain; }
 .brand-mark { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; color: white; border-radius: 11px; background: linear-gradient(145deg, #716af2, #4c45d8); box-shadow: 0 7px 18px rgba(91, 84, 232, .24); position: relative; }
 .brand-mark::after { content: ''; position: absolute; width: 5px; height: 5px; border-radius: 50%; background: var(--lime); top: 6px; right: 6px; border: 1.5px solid #625be7; }
 .brand-mark.small { width: 30px; height: 30px; border-radius: 9px; }
@@ -563,6 +566,8 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
   .brand { gap: 8px; }
   .brand-mark { width: 34px; height: 34px; border-radius: 10px; }
   .brand-word { font-size: 20px; }
+  .brand-logo { height: 46px; }
+  .auth-brand .brand-logo { height: 52px; }
   .brand-divider, .brand-subtitle { display: none; }
   .nav-actions { gap: 12px; }
   .sample-nav-button { font-size: 0; gap: 0; padding: 9px; border: 1px solid #e0e2e9; border-radius: 9px; background: white; }
