@@ -422,8 +422,8 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 .landing-bottom-cta p { color: #aeb5c7; font-size: 11px; margin: 0; }
 
 /* Authentication */
-.auth-page { min-height: 100vh; display: grid; grid-template-columns: minmax(430px, .95fr) minmax(540px, 1.05fr); background: #f8f9fc; }
-.auth-panel { position: relative; overflow: hidden; display: flex; flex-direction: column; padding: 35px 44px; background: radial-gradient(circle at 90% 10%, rgba(105, 96, 232, .28), transparent 35%), radial-gradient(circle at 5% 90%, rgba(200, 241, 105, .07), transparent 30%), #202944; color: white; }
+.auth-page { min-height: 100vh; display: grid; grid-template-columns: minmax(360px, 1fr) minmax(0, 1fr); background: #f8f9fc; }
+.auth-panel { position: relative; overflow: hidden; display: flex; flex-direction: column; min-width: 0; padding: 35px 44px; background: radial-gradient(circle at 90% 10%, rgba(105, 96, 232, .28), transparent 35%), radial-gradient(circle at 5% 90%, rgba(200, 241, 105, .07), transparent 30%), #202944; color: white; }
 .auth-panel::after { content: ''; position: absolute; width: 300px; height: 300px; right: -180px; bottom: 8%; border: 1px solid rgba(255, 255, 255, .05); border-radius: 50%; box-shadow: 0 0 0 50px rgba(255, 255, 255, .015), 0 0 0 100px rgba(255, 255, 255, .01); }
 .auth-brand { position: relative; z-index: 1; color: white; align-self: flex-start; }
 .auth-brand .brand-subtitle { color: #aeb5c7; }
@@ -439,10 +439,10 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 .auth-benefits p { color: #9fa8bc; font-size: 10px; line-height: 1.55; margin: 0; }
 .auth-panel-footer { position: relative; z-index: 1; display: flex; align-items: flex-start; gap: 9px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .1); color: #98a2b8; font-size: 8.5px; line-height: 1.6; }
 .auth-panel-footer svg { color: var(--lime); flex-shrink: 0; }
-.auth-form-side { position: relative; display: flex; align-items: center; justify-content: center; padding: 70px 30px 40px; }
+.auth-form-side { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; padding: 70px 30px 40px; }
 .auth-back-link { position: absolute; top: 28px; right: 34px; display: inline-flex; align-items: center; gap: 6px; color: #737b8e; font-size: 10px; font-weight: 700; }
 .auth-back-link:hover { color: var(--indigo); }
-.auth-card { width: min(440px, 100%); padding: 29px; background: white; border: 1px solid #e1e4eb; border-radius: 20px; box-shadow: 0 20px 60px rgba(31, 37, 65, .09); }
+.auth-card { flex: 0 1 440px; width: 100%; max-width: 440px; min-width: 0; padding: 29px; background: white; border: 1px solid #e1e4eb; border-radius: 20px; box-shadow: 0 20px 60px rgba(31, 37, 65, .09); }
 .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 25px; background: #f0f1f6; border-radius: 10px; }
 .auth-tabs button { height: 36px; border: 0; border-radius: 7px; background: transparent; color: #7b8395; font-size: 10.5px; font-weight: 750; }
 .auth-tabs button.active { background: white; color: var(--indigo); box-shadow: 0 2px 8px rgba(32, 38, 66, .08); }
