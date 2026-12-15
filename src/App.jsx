@@ -111,7 +111,11 @@ export default function App() {
     if (!resume) return;
     setRegenerating(true);
     try {
-      const response = await fetch(`/api/resumes/${resume.id}/regenerate`, { method: 'POST' });
+      const response = await fetch(`/api/resumes/${resume.id}/regenerate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ personal: resume.personal, currentProfession: resume.profile.professionId, template }),
+      });
       const data = await responseJson(response);
       setResume(data.resume);
       setToast({ type: 'success', message: `New ${data.resume.profile.title} sample created. Your details were preserved.` });
@@ -145,7 +149,7 @@ export default function App() {
       const response = await fetch(`/api/resumes/${resume.id}/pdf`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ template }),
+        body: JSON.stringify({ template, resume }),
       });
       if (!response.ok) await responseJson(response);
       const blob = await response.blob();

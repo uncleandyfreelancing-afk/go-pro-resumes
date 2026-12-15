@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 import { generateProfile } from './ai.js';
-import { personalSchema, TEMPLATES } from './generator.js';
+import { personalSchema, profileSchema, TEMPLATES } from './generator.js';
 import { createResumePdf } from './pdf.js';
 import { ResumeStore } from './store.js';
 import { VercelBlobStore } from './blob-store.js';
@@ -92,12 +92,24 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
   app.post('/api/resumes/:id/regenerate', validId, generationLimiter, async (req, res, next) => {
     try {
       const existing = await store.get(req.params.id);
-      if (!existing) return res.status(404).json({ error: 'This sample has expired. Please create a new one.' });
-      const { profile, generationMode } = await generateProfile({
-        dob: existing.personal.dob,
-        avoidProfessions: existing.usedProfessions,
-      });
-      const resume = await store.replaceProfile(req.params.id, profile, generationMode);
+      let personal = existing?.personal;
+      let avoidProfessions = existing?.usedProfessions || [];
+
+      // Serverless storage can be replaced between requests. The browser keeps the
+      // current sample, so validated fallback data can recreate it without loss.
+      if (!existing) {
+        const fallback = personalSchema.safeParse(req.body?.personal);
+        if (!fallback.success) return res.status(404).json({ error: 'This sample has expired. Please create a new one.' });
+        personal = fallback.data;
+        avoidProfessions = typeof req.body?.currentProfession === 'string' ? [req.body.currentProfession] : [];
+      }
+
+      const { profile, generationMode } = await generateProfile({ dob: personal.dob, avoidProfessions });
+      let resume = existing
+        ? await store.replaceProfile(req.params.id, profile, generationMode)
+        : await store.create({ personal, profile, generationMode });
+      const requestedTemplate = templateSchema.safeParse(req.body?.template);
+      if (!existing && requestedTemplate.success) resume = await store.setTemplate(resume.id, requestedTemplate.data);
       res.json({ resume: publicResume(resume) });
     } catch (error) {
       next(error);
@@ -119,11 +131,21 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
   app.post('/api/resumes/:id/pdf', validId, downloadLimiter, async (req, res, next) => {
     try {
       const existing = await store.get(req.params.id);
-      if (!existing) return res.status(404).json({ error: 'This sample has expired. Please create a new one.' });
-      const parsed = templateSchema.safeParse(req.body.template || existing.template);
+      let personal = existing?.personal;
+      let profile = existing?.profile;
+
+      if (!existing) {
+        const fallbackPersonal = personalSchema.safeParse(req.body?.resume?.personal);
+        const fallbackProfile = profileSchema.safeParse(req.body?.resume?.profile);
+        if (!fallbackPersonal.success || !fallbackProfile.success) return res.status(404).json({ error: 'This sample has expired. Please create a new one.' });
+        personal = fallbackPersonal.data;
+        profile = fallbackProfile.data;
+      }
+
+      const parsed = templateSchema.safeParse(req.body.template || existing?.template);
       if (!parsed.success) return res.status(400).json({ error: 'Choose a valid resume template.' });
-      const pdf = await createResumePdf({ personal: existing.personal, profile: existing.profile, template: parsed.data });
-      const safeName = existing.personal.fullName.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').slice(0, 60) || 'resume';
+      const pdf = await createResumePdf({ personal, profile, template: parsed.data });
+      const safeName = personal.fullName.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').slice(0, 60) || 'resume';
       res.set({
         'Content-Type': 'application/pdf',
         'Content-Length': pdf.length,

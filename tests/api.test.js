@@ -73,6 +73,31 @@ test('API returns field-level errors and does not create invalid records', async
   assert.equal(store.records.size, 0);
 });
 
+test('serverless fallback preserves regeneration and PDF export after storage loss', async () => {
+  const { app } = setup();
+  const created = await request(app).post('/api/resumes').send(personal).expect(201);
+  const original = created.body.resume;
+  await request(app).delete(`/api/resumes/${original.id}`).expect(204);
+
+  const regenerated = await request(app)
+    .post(`/api/resumes/${original.id}/regenerate`)
+    .send({ personal: original.personal, currentProfession: original.profile.professionId, template: 'executive' })
+    .expect(200);
+  assert.notEqual(regenerated.body.resume.profile.professionId, original.profile.professionId);
+  assert.deepEqual(regenerated.body.resume.personal, original.personal);
+  assert.equal(regenerated.body.resume.template, 'executive');
+
+  const replacement = regenerated.body.resume;
+  await request(app).delete(`/api/resumes/${replacement.id}`).expect(204);
+  const pdf = await request(app)
+    .post(`/api/resumes/${replacement.id}/pdf`)
+    .send({ template: 'modern', resume: replacement })
+    .buffer(true)
+    .parse(binaryParser)
+    .expect(200);
+  assert.equal(pdf.body.subarray(0, 5).toString(), '%PDF-');
+});
+
 test('health endpoint reports capabilities without exposing secrets', async () => {
   const { app } = setup();
   const response = await request(app).get('/api/health').expect(200);
