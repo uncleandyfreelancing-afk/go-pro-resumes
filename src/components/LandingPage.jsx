@@ -65,7 +65,7 @@ export default function LandingPage() {
         <section className="landing-template-section" id="templates">
           <div className="page-shell landing-template-layout">
             <div className="landing-template-copy"><span className="eyebrow"><LayoutTemplate size={14} />FIND YOUR STYLE</span><h2>Professional, never generic.</h2><p>Every template balances clean typography, thoughtful spacing, and easy scanning. Select a style to preview it above.</p><div className="landing-template-grid">{templates.map((item) => <TemplateThumbnail key={item.id} template={item} selected={template === item.id} onClick={() => { setTemplate(item.id); document.querySelector('.landing-visual')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} compact />)}</div></div>
-            <div className="landing-safety-card"><ShieldCheck size={27} /><h3>Automatic, clearly labeled background.</h3><p>Work history, education, certifications, and projects are generated as fictional samples. Your contact details remain user-provided; background and competencies are generated samples. Platform selection never implies platform experience.</p><span><LockKeyhole size={14} />Personal details are encrypted at rest</span></div>
+            <div className="landing-safety-card"><ShieldCheck size={27} /><h3>Genuine by design.</h3><p>No fictional employers, degrees, certifications, or projects. Only your real details and application-relevant competencies are used. Platform selection never implies platform experience.</p><span><LockKeyhole size={14} />Personal details are encrypted at rest</span></div>
           </div>
         </section>
 
@@ -74,7 +74,7 @@ export default function LandingPage() {
           <div className="landing-how-grid"><article><span>01</span><h3>Create your account</h3><p>Sign up securely, log in, or continue as a guest. No credit card required.</p></article><article><span>02</span><h3>Add the essentials</h3><p>Share your name, contact details, birth date, and optional LinkedIn profile.</p></article><article><span>03</span><h3>Generate and download</h3><p>Explore your sample, switch templates, regenerate, and export your PDF.</p></article></div>
         </section>
 
-        <section className="landing-bottom-cta page-shell"><div><span className="eyebrow">READY WHEN YOU ARE</span><h2>Your next resume starts here.</h2><p>Automatic sample background. 62 platforms. Separate tailored resumes.</p></div><Link className="landing-primary-cta" to={user ? '/app' : '/login'}>Create my resume<ArrowRight size={18} /></Link></section>
+        <section className="landing-bottom-cta page-shell"><div><span className="eyebrow">READY WHEN YOU ARE</span><h2>Your next resume starts here.</h2><p>Genuine details. 62 platforms. Separate tailored resumes.</p></div><Link className="landing-primary-cta" to={user ? '/app' : '/login'}>Create my resume<ArrowRight size={18} /></Link></section>
       </main>
 
       <footer className="site-footer page-shell"><div className="footer-brand"><img className="footer-logo" src="/logo.png" alt="Go Pro Resumes" /></div><p>Fictional resume samples for design, testing, and inspiration.</p><span>Personal details expire after 24 hours.</span></footer>

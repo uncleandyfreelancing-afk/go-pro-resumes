@@ -55,15 +55,16 @@ await Promise.all([
   page.waitForResponse((response) => response.url().endsWith('/api/resumes') && response.status() === 201),
   page.getByRole('button', { name: 'Generate Resume' }).click(),
 ]);
-await page.getByRole('heading', { name: 'Your sample is ready.' }).waitFor();
+await page.getByRole('heading', { name: 'Your resume is ready.' }).waitFor();
 await page.locator('.resume-document').waitFor();
 assert.match(await page.locator('.resume-name-row h1').textContent(), /Jordan Taylor/);
 assert.match(await page.locator('.resume-contact').textContent(), /\+1 \(555\) 010-0199/);
 assert.doesNotMatch(await page.locator('.resume-document').textContent(), /1990-06-15/);
-assert.match(await page.locator('.resume-sample-banner').textContent(), /FICTIONAL SAMPLE/);
+assert.match(await page.locator('.resume-sample-banner').textContent(), /TAILORED DRAFT/);
 assert.match(await page.locator('.resume-target').textContent(), /Outlier/);
-assert.match(await page.locator('.resume-projects').textContent(), /Practice Project/);
-assert.match(await page.locator('.resume-document').textContent(), /Professional Experience/);
+assert.equal(await page.locator('.resume-projects').count(), 0);
+assert.doesNotMatch(await page.locator('.resume-document').textContent(), /Professional Experience/);
+assert.doesNotMatch(await page.locator('.resume-summary').textContent(), /sample|fiction/i);
 assert.equal(await page.locator('.variant-list button').count(), 2);
 assert.match(await page.locator('.resume-document').textContent(), /Role-Relevant Competencies/);
 assert.match(await page.locator('.resume-document').textContent(), /fact-checking|AI response evaluation/);
@@ -122,7 +123,7 @@ await mobilePage.getByLabel('Date of birth').fill('1990-06-15');
 await mobilePage.getByLabel('Phone number').fill('(555) 010-0199');
 await mobilePage.getByLabel('Email address').fill('jordan@example.com');
 await mobilePage.getByRole('button', { name: 'Generate Resume' }).click();
-await mobilePage.getByRole('heading', { name: 'Your sample is ready.' }).waitFor();
+await mobilePage.getByRole('heading', { name: 'Your resume is ready.' }).waitFor();
 await mobilePage.locator('.resume-document').waitFor();
 assert.equal(await mobilePage.evaluate(() => window.scrollY), 0, 'Mobile generation returns to the workspace header');
 assert.equal(await mobilePage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'Mobile studio has no horizontal overflow');

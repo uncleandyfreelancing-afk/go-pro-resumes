@@ -34,9 +34,9 @@ test('multi-platform generation, regeneration, template, PDF, and delete workflo
   assert.equal(appen.personal.target.platform, 'appen');
   assert.notEqual(outlier.profile.summary, appen.profile.summary);
   assert.equal(outlier.draft, true);
-  assert.equal(outlier.fictional, true);
-  assert.ok(outlier.profile.experience.length > 0);
-  assert.equal(outlier.profile.generatedBackground, true);
+  assert.equal(outlier.fictional, false);
+  assert.equal(outlier.profile.experience.length, 0);
+  assert.equal(outlier.profile.generatedBackground, false);
 
   const storedText = readFileSync(path.join(directory, 'resumes.json'), 'utf8');
   assert.doesNotMatch(storedText, /Jordan Taylor/);

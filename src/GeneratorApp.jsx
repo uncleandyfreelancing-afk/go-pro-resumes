@@ -18,7 +18,7 @@ function Navbar({ studio, onHome, onOpenSample, onEdit }) {
           <img className="brand-logo" src="/logo.png" alt="Go Pro Resumes" />
         </button>
         {!studio && <div className="nav-links"><a href="#generator">Generator</a><a href="#templates">Templates</a><a href="#how-it-works">How it works</a></div>}
-        {studio && <div className="studio-nav-status"><span className="live-dot" />SAMPLE WORKSPACE</div>}
+        {studio && <div className="studio-nav-status"><span className="live-dot" />RESUME WORKSPACE</div>}
         <div className="nav-actions">
           <button className="sample-nav-button" type="button" onClick={() => onOpenSample('modern')}><FlaskConical size={15} />View sample</button>
           <button className="auth-nav-button" type="button" onClick={user ? logout : () => navigate('/login')} title={user ? `Signed in as ${user.email}` : 'Log in'}>{user ? <LogOut size={14} /> : <UserRound size={14} />}<span>{user ? 'Log out' : 'Log in'}</span></button>

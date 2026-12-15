@@ -4,24 +4,24 @@ import { generateLocalProfile, generationInputSchema, getGeneratedSkills, person
 import { experiencedPersonal, makeTarget, validPersonal } from './fixtures.js';
 import { getPlatform, PLATFORM_IDS } from '../server/data/platforms.js';
 
-test('automatic background is fictional, varied, and platform-specific', () => {
+test('genuine profiles omit background and generate application-specific competencies', () => {
   const profile = generateLocalProfile({ personal: validPersonal, target: makeTarget() });
-  assert.equal(profile.generatedBackground, true);
-  assert.ok(profile.experience.length > 0);
-  assert.ok(profile.education);
-  assert.ok(profile.projects.length > 0);
-  assert.ok(profile.certifications.length > 0);
-  assert.match(profile.summary, /^Sample AI Response Evaluator/);
+  assert.equal(profile.generatedBackground, false);
+  assert.equal(profile.experience.length, 0);
+  assert.equal(profile.education, null);
+  assert.equal(profile.projects.length, 0);
+  assert.equal(profile.certifications.length, 0);
+  assert.doesNotMatch(profile.summary, /sample|fiction/i);
   assert.match(profile.summary, /Outlier/);
-  assert.equal(profile.experience.some((job) => job.company.includes('Outlier')), false);
-  assert.ok(profile.skills.core.length > 0);
+  assert.ok(profile.skills.core.includes('fact-checking'));
 });
 
-test('regeneration changes the generated fictional employer set', () => {
+test('regeneration preserves genuine background and application skills', () => {
   const first = generateLocalProfile({ personal: { ...validPersonal, generationSeed: 0 }, target: makeTarget() });
   const second = generateLocalProfile({ personal: { ...validPersonal, generationSeed: 1 }, target: makeTarget() });
-  assert.notEqual(first.experience[0].company, second.experience[0].company);
-  assert.equal(second.generatedBackground, true);
+  assert.deepEqual(second.experience, first.experience);
+  assert.equal(second.generatedBackground, false);
+  assert.deepEqual(second.skills, first.skills);
 });
 
 test('experienced profiles preserve every supplied employer, achievement, and certification', () => {
@@ -68,10 +68,11 @@ test('every listed platform generates a valid tailored sample', () => {
   assert.ok(PLATFORM_IDS.length >= 60);
   for (const platform of PLATFORM_IDS) {
     const profile = generateLocalProfile({ personal: validPersonal, target: makeTarget({ platform }) });
-    assert.equal(profile.generatedBackground, true);
+    assert.equal(profile.generatedBackground, false);
     assert.ok(profile.summary.length >= 50);
-    assert.ok(profile.experience.length > 0);
+    assert.equal(profile.experience.length, 0);
     assert.ok(profile.skills.core.length > 0);
+    assert.doesNotMatch(profile.summary, /sample|fiction/i);
   }
 });
 

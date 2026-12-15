@@ -14,7 +14,7 @@ const ResumeDocument = forwardRef(function ResumeDocument({ resume, template = '
   const isGeneratedSample = resume.id === 'sample' || profile.generatedBackground;
 
   return (
-    <article ref={ref} className={`resume-document resume-${template}`} aria-label={`Fictional resume sample for ${personal.fullName}`}>
+    <article ref={ref} className={`resume-document resume-${template}`} aria-label={`${resume.id === 'sample' ? 'Fictional resume sample' : 'Tailored resume draft'} for ${personal.fullName}`}>
       <div className="resume-sample-banner">
         <FlaskConical size={12} strokeWidth={2.2} />
         <strong>{isGeneratedSample ? 'FICTIONAL SAMPLE' : 'TAILORED DRAFT'}</strong>
@@ -24,7 +24,7 @@ const ResumeDocument = forwardRef(function ResumeDocument({ resume, template = '
       <header className="resume-header">
         <div className="resume-name-row">
           <h1>{personal.fullName}</h1>
-          <span className="resume-sample-tag">SAMPLE</span>
+          {resume.id === 'sample' && <span className="resume-sample-tag">SAMPLE</span>}
         </div>
         <p className="resume-profession">{profile.title}</p>
         {target && <p className="resume-target">Target opportunity: {platformLabel(target.platform)} • {roleLabel(target)}</p>}

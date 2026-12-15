@@ -14,7 +14,7 @@ export default function Studio({ resume, variants = [], onVariantChange, templat
       <div className="studio-heading page-shell wide-shell">
         <div>
           <div className="studio-kicker"><span className="success-icon"><CircleCheck size={15} /></span><span>YOUR RESUME WORKSPACE</span></div>
-          <h1>Your sample is ready<span>.</span></h1>
+          <h1>Your resume is ready<span>.</span></h1>
           <p>{resume.personal.target ? `Tailored for ${platformLabel(resume.personal.target.platform)} as ${resume.profile.title}.` : `A fresh ${resume.profile.title.toLowerCase()} draft, built around your details.`}</p>
         </div>
         <div className="studio-actions">
