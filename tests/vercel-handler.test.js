@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import request from 'supertest';
+
+process.env.RESUME_DATA_DIR = mkdtempSync(path.join(tmpdir(), 'go-pro-vercel-test-'));
+delete process.env.BLOB_READ_WRITE_TOKEN;
+delete process.env.ANTHROPIC_API_KEY;
+const { default: handler } = await import('../api/index.js');
+
+const personal = {
+  fullName: 'Jordan Taylor',
+  dob: '1990-06-15',
+  phone: '(555) 010-0199',
+  email: 'jordan@example.com',
+  linkedin: '',
+};
+
+test('Vercel rewrite handler preserves health and nested resume routes', async () => {
+  await request(handler).get('/api/index?path=health').expect(200);
+
+  const created = await request(handler)
+    .post('/api/index?path=resumes')
+    .send(personal)
+    .expect(201);
+  const resume = created.body.resume;
+
+  const regenerated = await request(handler)
+    .post(`/api/index?path=resumes/${resume.id}/regenerate`)
+    .send({ personal: resume.personal, currentProfession: resume.profile.professionId, template: 'corporate' })
+    .expect(200);
+  assert.notEqual(regenerated.body.resume.profile.professionId, resume.profile.professionId);
+
+  await request(handler)
+    .patch(`/api/index?path=resumes/${resume.id}/template`)
+    .send({ template: 'minimalist' })
+    .expect(200);
+
+  await request(handler)
+    .post(`/api/index?path=resumes/${resume.id}/pdf`)
+    .send({ template: 'minimalist', resume: regenerated.body.resume })
+    .expect(200)
+    .expect('Content-Type', /application\/pdf/);
+
+  await request(handler).delete(`/api/index?path=resumes/${resume.id}`).expect(204);
+});

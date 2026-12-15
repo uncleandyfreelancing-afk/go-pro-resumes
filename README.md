@@ -23,7 +23,7 @@ The Express server serves the built frontend when `dist/` exists.
 
 ## Deploy to Vercel
 
-The repository includes `vercel.json` and a catch-all serverless API at `api/[...path].js`. Vercel builds the Vite frontend and runs generation, regeneration, template updates, deletion, and PDF export as serverless API routes.
+The repository includes `vercel.json` and a single serverless Express API at `api/index.js`, with an explicit rewrite for nested API routes. Vercel builds the Vite frontend and runs generation, regeneration, template updates, deletion, and PDF export as serverless API routes.
 
 For the deployed app, create a **private Vercel Blob store**, connect it to the project, and set `DATA_ENCRYPTION_KEY` to a base64-encoded 32-byte secret. When `BLOB_READ_WRITE_TOKEN` is present, the API stores encrypted resume records in private Blob storage. Local development continues to use the encrypted `.data/` file store.
 
@@ -67,7 +67,7 @@ For production deployment, use HTTPS, a managed secret for the encryption key, p
 - `server/data/` — 17 profession knowledge bases and accurate US city/state combinations
 - `server/store.js` — encrypted, expiring local personal-detail store
 - `server/blob-store.js` — encrypted private Vercel Blob persistence for serverless deployments
-- `api/[...path].js` — Vercel serverless API entry point
+- `api/index.js` — Vercel serverless API entry point
 - `server/pdf.js` — selectable-text PDFKit renderer with automatic page breaks and continuation labels
 
 ## Verification
