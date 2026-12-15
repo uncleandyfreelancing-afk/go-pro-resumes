@@ -1,4 +1,4 @@
-# Northstar Resume Lab
+# Go Pro Resumes
 
 A full-stack US resume sample generator with 17 profession profiles, six live templates, fictional career-content controls, encrypted personal-detail storage, and server-rendered US Letter PDFs.
 
@@ -20,6 +20,23 @@ npm start
 ```
 
 The Express server serves the built frontend when `dist/` exists.
+
+## Deploy to Vercel
+
+The repository includes `vercel.json` and a catch-all serverless API at `api/[...path].js`. Vercel builds the Vite frontend and runs generation, regeneration, template updates, deletion, and PDF export as serverless API routes.
+
+For the deployed app, create a **private Vercel Blob store**, connect it to the project, and set `DATA_ENCRYPTION_KEY` to a base64-encoded 32-byte secret. When `BLOB_READ_WRITE_TOKEN` is present, the API stores encrypted resume records in private Blob storage. Local development continues to use the encrypted `.data/` file store.
+
+```bash
+npx vercel login
+npx vercel link --yes
+npx vercel storage create go-pro-resumes --type blob --access private
+npx vercel storage connect go-pro-resumes --yes
+node -e "process.stdout.write(require('crypto').randomBytes(32).toString('base64'))" | npx vercel env add DATA_ENCRYPTION_KEY production
+npx vercel deploy --prod --yes
+```
+
+Set `ANTHROPIC_API_KEY` as a Vercel environment variable only if AI-written generation is desired. The built-in engine works without it.
 
 ## AI configuration
 
@@ -48,7 +65,9 @@ For production deployment, use HTTPS, a managed secret for the encryption key, p
 - `server/ai.js` — server-only AI integration with validated JSON output and fallback
 - `server/generator.js` — randomization, timeline generation, schemas, and input validation
 - `server/data/` — 17 profession knowledge bases and accurate US city/state combinations
-- `server/store.js` — encrypted, expiring personal-detail store
+- `server/store.js` — encrypted, expiring local personal-detail store
+- `server/blob-store.js` — encrypted private Vercel Blob persistence for serverless deployments
+- `api/[...path].js` — Vercel serverless API entry point
 - `server/pdf.js` — selectable-text PDFKit renderer with automatic page breaks and continuation labels
 
 ## Verification

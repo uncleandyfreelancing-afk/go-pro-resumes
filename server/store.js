@@ -1,11 +1,12 @@
 import { createCipheriv, createDecipheriv, randomBytes, randomUUID } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync, chmodSync } from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 
 const RETENTION_MS = 24 * 60 * 60 * 1000;
 
 export class ResumeStore {
-  constructor(directory = process.env.RESUME_DATA_DIR || path.resolve('.data')) {
+  constructor(directory = process.env.RESUME_DATA_DIR || (process.env.VERCEL ? path.join(os.tmpdir(), 'go-pro-resumes') : path.resolve('.data'))) {
     this.directory = directory;
     this.file = path.join(directory, 'resumes.json');
     mkdirSync(directory, { recursive: true, mode: 0o700 });

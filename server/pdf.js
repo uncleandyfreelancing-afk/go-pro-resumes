@@ -34,10 +34,10 @@ export function createResumePdf({ personal, profile, template = 'modern' }) {
       autoFirstPage: true,
       info: {
         Title: `${personal.fullName} — Fictional Resume Sample`,
-        Author: 'Northstar Resume Lab',
+        Author: 'Go Pro Resumes',
         Subject: 'Fictional and unverified AI-generated resume sample',
         Keywords: 'fictional sample, unverified, resume, design testing',
-        Creator: 'Northstar Resume Lab',
+        Creator: 'Go Pro Resumes',
       },
     });
     const chunks = [];

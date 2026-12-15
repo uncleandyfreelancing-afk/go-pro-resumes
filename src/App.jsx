@@ -10,11 +10,11 @@ function Navbar({ studio, onHome, onOpenSample, onEdit }) {
   return (
     <header className={`site-header ${studio ? 'studio-header' : ''}`}>
       <nav className="navbar page-shell wide-shell" aria-label="Main navigation">
-        <button className="brand" type="button" onClick={onHome} aria-label="Northstar home">
+        <button className="brand" type="button" onClick={onHome} aria-label="Go Pro Resumes home">
           <span className="brand-mark"><Sparkles size={20} strokeWidth={2.2} /></span>
-          <span className="brand-word">northstar</span>
+          <span className="brand-word">go pro</span>
           <span className="brand-divider" />
-          <span className="brand-subtitle">RESUME LAB</span>
+          <span className="brand-subtitle">RESUMES</span>
         </button>
         {!studio && <div className="nav-links"><a href="#generator">Generator</a><a href="#templates">Templates</a><a href="#how-it-works">How it works</a></div>}
         {studio && <div className="studio-nav-status"><span className="live-dot" />SAMPLE WORKSPACE</div>}

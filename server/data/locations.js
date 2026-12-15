@@ -45,7 +45,7 @@ export const companyPools = {
   healthcare: ['Harborstone Health', 'Cedar Grove Medical Group', 'Silverline Care Partners', 'Magnolia Regional Health', 'TrueNorth Clinical Services', 'Beacon Ridge Health'],
   finance: ['Alder & Rowe Capital', 'Meridian Oak Financial', 'Blue Harbor Advisors', 'Summit Ledger Group', 'Crescent Point Partners', 'Foundry Financial Services'],
   creative: ['Juniper & June Studio', 'Brightside Creative Co.', 'Paper Plane Collective', 'Golden Hour Media', 'Wildflower Brand Studio', 'Good Measure Creative'],
-  business: ['Cedarstone Consulting', 'Northstar Advisory Group', 'Harbor & Finch', 'Clearpath Strategy Partners', 'Evergreen Operations Group', 'Redwood Peak Consulting'],
+  business: ['Cedarstone Consulting', 'Summit Advisory Group', 'Harbor & Finch', 'Clearpath Strategy Partners', 'Evergreen Operations Group', 'Redwood Peak Consulting'],
   sales: ['Prairie Sky Solutions', 'Beacon & Co.', 'Summit Harbor Group', 'Bluebird Commerce', 'Copper Canyon Partners', 'Brightway Distribution'],
   engineering: ['Vector Forge Engineering', 'Atlas Meadow Industries', 'Ironwood Design Works', 'Cascade Motion Systems', 'Precision Peak Manufacturing', 'TerraNova Industrial'],
   administration: ['Willow & Gray Group', 'Civic Crest Services', 'Hearthstone Partners', 'Oakline Business Services', 'Maple Row Enterprises', 'Harborlight Group'],

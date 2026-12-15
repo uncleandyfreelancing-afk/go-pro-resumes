@@ -8,6 +8,7 @@ import { generateProfile } from './ai.js';
 import { personalSchema, TEMPLATES } from './generator.js';
 import { createResumePdf } from './pdf.js';
 import { ResumeStore } from './store.js';
+import { VercelBlobStore } from './blob-store.js';
 
 const idSchema = z.string().uuid();
 const templateSchema = z.enum(TEMPLATES);
@@ -35,7 +36,7 @@ function validId(req, res, next) {
   next();
 }
 
-export function createApp({ store = new ResumeStore() } = {}) {
+export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new VercelBlobStore() : new ResumeStore() } = {}) {
   const app = express();
   app.locals.store = store;
   app.disable('x-powered-by');
@@ -81,7 +82,7 @@ export function createApp({ store = new ResumeStore() } = {}) {
       const parsed = personalSchema.safeParse(req.body);
       if (!parsed.success) return res.status(400).json({ error: 'Please check the highlighted fields.', fields: validationFields(parsed.error) });
       const { profile, generationMode } = await generateProfile({ dob: parsed.data.dob });
-      const resume = store.create({ personal: parsed.data, profile, generationMode });
+      const resume = await store.create({ personal: parsed.data, profile, generationMode });
       res.status(201).json({ resume: publicResume(resume) });
     } catch (error) {
       next(error);
@@ -90,13 +91,13 @@ export function createApp({ store = new ResumeStore() } = {}) {
 
   app.post('/api/resumes/:id/regenerate', validId, generationLimiter, async (req, res, next) => {
     try {
-      const existing = store.get(req.params.id);
+      const existing = await store.get(req.params.id);
       if (!existing) return res.status(404).json({ error: 'This sample has expired. Please create a new one.' });
       const { profile, generationMode } = await generateProfile({
         dob: existing.personal.dob,
         avoidProfessions: existing.usedProfessions,
       });
-      const resume = store.replaceProfile(req.params.id, profile, generationMode);
+      const resume = await store.replaceProfile(req.params.id, profile, generationMode);
       res.json({ resume: publicResume(resume) });
     } catch (error) {
       next(error);
@@ -107,7 +108,7 @@ export function createApp({ store = new ResumeStore() } = {}) {
     try {
       const parsed = templateSchema.safeParse(req.body.template);
       if (!parsed.success) return res.status(400).json({ error: 'Choose a valid resume template.' });
-      const resume = store.setTemplate(req.params.id, parsed.data);
+      const resume = await store.setTemplate(req.params.id, parsed.data);
       if (!resume) return res.status(404).json({ error: 'This sample has expired. Please create a new one.' });
       res.json({ template: resume.template });
     } catch (error) {
@@ -117,7 +118,7 @@ export function createApp({ store = new ResumeStore() } = {}) {
 
   app.post('/api/resumes/:id/pdf', validId, downloadLimiter, async (req, res, next) => {
     try {
-      const existing = store.get(req.params.id);
+      const existing = await store.get(req.params.id);
       if (!existing) return res.status(404).json({ error: 'This sample has expired. Please create a new one.' });
       const parsed = templateSchema.safeParse(req.body.template || existing.template);
       if (!parsed.success) return res.status(400).json({ error: 'Choose a valid resume template.' });
@@ -135,9 +136,13 @@ export function createApp({ store = new ResumeStore() } = {}) {
     }
   });
 
-  app.delete('/api/resumes/:id', validId, (req, res) => {
-    if (!store.delete(req.params.id)) return res.status(404).json({ error: 'Resume sample not found or already removed.' });
-    res.status(204).end();
+  app.delete('/api/resumes/:id', validId, async (req, res, next) => {
+    try {
+      if (!await store.delete(req.params.id)) return res.status(404).json({ error: 'Resume sample not found or already removed.' });
+      res.status(204).end();
+    } catch (error) {
+      next(error);
+    }
   });
 
   app.use('/api', (_req, res) => res.status(404).json({ error: 'API endpoint not found.' }));

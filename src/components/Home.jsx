@@ -116,7 +116,7 @@ export default function Home({ form, setForm, onGenerate, loading, errors, onOpe
       </section>
 
       <footer className="site-footer page-shell">
-        <div className="footer-brand"><span className="brand-mark small"><Sparkles size={17} /></span><strong>northstar</strong><span>Resume Lab</span></div>
+        <div className="footer-brand"><span className="brand-mark small"><Sparkles size={17} /></span><strong>go pro</strong><span>Resumes</span></div>
         <p>Fictional resume samples for design, testing, and inspiration.</p>
         <span>Personal details expire after 24 hours.</span>
       </footer>

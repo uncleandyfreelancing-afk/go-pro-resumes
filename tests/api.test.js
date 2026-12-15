@@ -18,7 +18,7 @@ const personal = {
 };
 
 function setup() {
-  const directory = mkdtempSync(path.join(tmpdir(), 'northstar-test-'));
+  const directory = mkdtempSync(path.join(tmpdir(), 'go-pro-test-'));
   const store = new ResumeStore(directory);
   return { app: createApp({ store }), store, directory };
 }
