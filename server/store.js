@@ -1,0 +1,141 @@
+import { createCipheriv, createDecipheriv, randomBytes, randomUUID } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync, chmodSync } from 'node:fs';
+import path from 'node:path';
+
+const RETENTION_MS = 24 * 60 * 60 * 1000;
+
+export class ResumeStore {
+  constructor(directory = process.env.RESUME_DATA_DIR || path.resolve('.data')) {
+    this.directory = directory;
+    this.file = path.join(directory, 'resumes.json');
+    mkdirSync(directory, { recursive: true, mode: 0o700 });
+    this.key = this.loadKey();
+    this.records = this.loadRecords();
+    this.cleanup();
+  }
+
+  loadKey() {
+    if (process.env.DATA_ENCRYPTION_KEY) {
+      const key = Buffer.from(process.env.DATA_ENCRYPTION_KEY, 'base64');
+      if (key.length !== 32) throw new Error('DATA_ENCRYPTION_KEY must decode to exactly 32 bytes.');
+      return key;
+    }
+    const keyFile = path.join(this.directory, 'encryption.key');
+    if (existsSync(keyFile)) return Buffer.from(readFileSync(keyFile, 'utf8').trim(), 'base64');
+    const key = randomBytes(32);
+    writeFileSync(keyFile, key.toString('base64'), { mode: 0o600 });
+    return key;
+  }
+
+  loadRecords() {
+    if (!existsSync(this.file)) return new Map();
+    try {
+      const saved = JSON.parse(readFileSync(this.file, 'utf8'));
+      return new Map(saved.map((record) => [record.id, record]));
+    } catch (error) {
+      throw new Error(`Unable to read encrypted resume store: ${error.message}`);
+    }
+  }
+
+  encrypt(value) {
+    const iv = randomBytes(12);
+    const cipher = createCipheriv('aes-256-gcm', this.key, iv);
+    const encrypted = Buffer.concat([cipher.update(JSON.stringify(value), 'utf8'), cipher.final()]);
+    return {
+      iv: iv.toString('base64'),
+      tag: cipher.getAuthTag().toString('base64'),
+      data: encrypted.toString('base64'),
+    };
+  }
+
+  decrypt(payload) {
+    const decipher = createDecipheriv('aes-256-gcm', this.key, Buffer.from(payload.iv, 'base64'));
+    decipher.setAuthTag(Buffer.from(payload.tag, 'base64'));
+    const decrypted = Buffer.concat([decipher.update(Buffer.from(payload.data, 'base64')), decipher.final()]);
+    return JSON.parse(decrypted.toString('utf8'));
+  }
+
+  persist() {
+    const temporary = `${this.file}.${process.pid}.tmp`;
+    writeFileSync(temporary, JSON.stringify([...this.records.values()]), { mode: 0o600 });
+    renameSync(temporary, this.file);
+    chmodSync(this.file, 0o600);
+  }
+
+  cleanup() {
+    const cutoff = Date.now() - RETENTION_MS;
+    let changed = false;
+    for (const [id, record] of this.records) {
+      if (Date.parse(record.updatedAt) < cutoff) {
+        this.records.delete(id);
+        changed = true;
+      }
+    }
+    if (changed) this.persist();
+  }
+
+  create({ personal, profile, generationMode }) {
+    this.cleanup();
+    const now = new Date().toISOString();
+    const id = randomUUID();
+    this.records.set(id, {
+      id,
+      createdAt: now,
+      updatedAt: now,
+      personal: this.encrypt(personal),
+      profile,
+      generationMode,
+      template: 'modern',
+      usedProfessions: [profile.professionId],
+    });
+    this.persist();
+    return this.get(id);
+  }
+
+  get(id) {
+    const record = this.records.get(id);
+    if (!record) return null;
+    if (Date.parse(record.updatedAt) < Date.now() - RETENTION_MS) {
+      this.records.delete(id);
+      this.persist();
+      return null;
+    }
+    return {
+      id: record.id,
+      createdAt: record.createdAt,
+      updatedAt: record.updatedAt,
+      personal: this.decrypt(record.personal),
+      profile: record.profile,
+      generationMode: record.generationMode,
+      template: record.template,
+      usedProfessions: record.usedProfessions,
+    };
+  }
+
+  replaceProfile(id, profile, generationMode) {
+    const record = this.records.get(id);
+    if (!record) return null;
+    record.profile = profile;
+    record.generationMode = generationMode;
+    record.updatedAt = new Date().toISOString();
+    record.usedProfessions = [...new Set([...record.usedProfessions, profile.professionId])];
+    if (record.usedProfessions.length >= 17) record.usedProfessions = [profile.professionId];
+    this.persist();
+    return this.get(id);
+  }
+
+  setTemplate(id, template) {
+    const record = this.records.get(id);
+    if (!record) return null;
+    record.template = template;
+    record.updatedAt = new Date().toISOString();
+    this.persist();
+    return this.get(id);
+  }
+
+  delete(id) {
+    const deleted = this.records.delete(id);
+    if (deleted) this.persist();
+    return deleted;
+  }
+}

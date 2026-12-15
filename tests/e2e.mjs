@@ -1,0 +1,78 @@
+import { chromium } from '@playwright/test';
+import assert from 'node:assert/strict';
+import { mkdirSync } from 'node:fs';
+
+mkdirSync('test-results', { recursive: true });
+const browser = await chromium.launch({ headless: true });
+const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, acceptDownloads: true });
+const page = await context.newPage();
+const errors = [];
+page.on('pageerror', (error) => errors.push(error.message));
+page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
+
+await page.goto('http://127.0.0.1:5173', { waitUntil: 'networkidle' });
+await page.getByRole('heading', { name: 'Create Your Professional Resume in Seconds.' }).waitFor();
+assert.equal(await page.locator('.showcase-template-list .template-option').count(), 6);
+assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'Desktop home has no horizontal overflow');
+await page.screenshot({ path: 'test-results/home-desktop.png', fullPage: false });
+await page.screenshot({ path: 'test-results/home-full.png', fullPage: true });
+
+await page.getByLabel('Full name').fill('Jordan Taylor');
+await page.getByLabel('Date of birth').fill('1990-06-15');
+await page.getByLabel('Phone number').fill('(555) 010-0199');
+await page.getByLabel('Email address').fill('jordan@example.com');
+await page.getByLabel('LinkedIn profile').fill('https://www.linkedin.com/in/jordan-sample');
+await Promise.all([
+  page.waitForResponse((response) => response.url().endsWith('/api/resumes') && response.status() === 201),
+  page.getByRole('button', { name: 'Generate Resume' }).click(),
+]);
+await page.getByRole('heading', { name: 'Your sample is ready.' }).waitFor();
+await page.locator('.resume-document').waitFor();
+assert.match(await page.locator('.resume-name-row h1').textContent(), /Jordan Taylor/);
+assert.match(await page.locator('.resume-contact').textContent(), /\+1 \(555\) 010-0199/);
+assert.doesNotMatch(await page.locator('.resume-document').textContent(), /1990-06-15/);
+assert.match(await page.locator('.resume-sample-banner').textContent(), /FICTIONAL SAMPLE/);
+const originalProfession = await page.locator('.resume-profession').textContent();
+
+for (const template of ['corporate', 'minimalist', 'executive', 'technical', 'creative', 'modern']) {
+  await page.getByRole('button', { name: `Use ${template === 'corporate' ? 'Corporate' : template === 'minimalist' ? 'Minimalist' : template === 'executive' ? 'Executive' : template === 'technical' ? 'Technical' : template === 'creative' ? 'Creative' : 'Modern Professional'} template` }).click();
+  await page.locator(`.resume-document.resume-${template}`).waitFor();
+}
+
+await Promise.all([
+  page.waitForResponse((response) => response.url().includes('/regenerate') && response.status() === 200),
+  page.getByRole('button', { name: 'Regenerate Resume' }).click(),
+]);
+await page.waitForFunction((previous) => document.querySelector('.resume-profession')?.textContent !== previous, originalProfession);
+assert.match(await page.locator('.resume-name-row h1').textContent(), /Jordan Taylor/);
+assert.match(await page.locator('.resume-contact').textContent(), /jordan@example.com/);
+assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'Desktop studio has no horizontal overflow');
+await page.screenshot({ path: 'test-results/studio-desktop.png', fullPage: false });
+
+const downloadPromise = page.waitForEvent('download');
+await page.getByRole('button', { name: 'Download PDF' }).click();
+const download = await downloadPromise;
+await download.saveAs('test-results/generated-resume.pdf');
+assert.match(download.suggestedFilename(), /fictional-resume\.pdf$/);
+
+const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true, isMobile: true, hasTouch: true });
+const mobilePage = await mobile.newPage();
+mobilePage.on('pageerror', (error) => errors.push(error.message));
+await mobilePage.goto('http://127.0.0.1:5173', { waitUntil: 'networkidle' });
+assert.equal(await mobilePage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'Mobile home has no horizontal overflow');
+await mobilePage.screenshot({ path: 'test-results/home-mobile.png', fullPage: false });
+await mobilePage.getByLabel('Full name').fill('Jordan Taylor');
+await mobilePage.getByLabel('Date of birth').fill('1990-06-15');
+await mobilePage.getByLabel('Phone number').fill('(555) 010-0199');
+await mobilePage.getByLabel('Email address').fill('jordan@example.com');
+await mobilePage.getByRole('button', { name: 'Generate Resume' }).click();
+await mobilePage.getByRole('heading', { name: 'Your sample is ready.' }).waitFor();
+await mobilePage.locator('.resume-document').waitFor();
+assert.equal(await mobilePage.evaluate(() => window.scrollY), 0, 'Mobile generation returns to the workspace header');
+assert.equal(await mobilePage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'Mobile studio has no horizontal overflow');
+await mobilePage.screenshot({ path: 'test-results/studio-mobile.png', fullPage: false });
+
+assert.deepEqual(errors, [], `Browser console should have no errors: ${errors.join('\n')}`);
+console.log('E2E passed: desktop, mobile, all templates, regeneration, validation labels, and PDF download.');
+console.log(`Original profession: ${originalProfession}; regenerated profession: ${await page.locator('.resume-profession').textContent()}`);
+await browser.close();
