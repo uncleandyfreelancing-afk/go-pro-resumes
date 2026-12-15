@@ -4,13 +4,15 @@ import { Mail, Phone, Linkedin, MapPin, FlaskConical } from 'lucide-react';
 const ResumeDocument = forwardRef(function ResumeDocument({ resume, template = 'modern' }, ref) {
   const { personal, profile } = resume;
   const linkedinLabel = personal.linkedin?.replace(/^https?:\/\/(www\.)?/, '');
+  const userSkills = { core: [], technical: [], tools: [], ...personal.skills };
+  const hasUserSkills = Object.values(userSkills).some((list) => list.length > 0);
 
   return (
     <article ref={ref} className={`resume-document resume-${template}`} aria-label={`Fictional resume sample for ${personal.fullName}`}>
       <div className="resume-sample-banner">
         <FlaskConical size={12} strokeWidth={2.2} />
         <strong>FICTIONAL SAMPLE</strong>
-        <span>Generated career details are not verified</span>
+        <span>{hasUserSkills ? 'Generated details unverified; your skills are labeled' : 'Generated career details are not verified'}</span>
       </div>
 
       <header className="resume-header">
@@ -75,6 +77,15 @@ const ResumeDocument = forwardRef(function ResumeDocument({ resume, template = '
           </ul>
         </section>
 
+        {hasUserSkills && <section className="resume-section resume-user-skills">
+          <h2>User-Provided Skills</h2>
+          <div className="resume-skills">
+            {userSkills.core.length > 0 && <div><h3>Core skills</h3><p>{userSkills.core.join('  •  ')}</p></div>}
+            {userSkills.technical.length > 0 && <div><h3>Technical</h3><p>{userSkills.technical.join('  •  ')}</p></div>}
+            {userSkills.tools.length > 0 && <div><h3>Tools</h3><p>{userSkills.tools.join('  •  ')}</p></div>}
+          </div>
+        </section>}
+
         <section className="resume-section">
           <h2>Skills & Technical Expertise</h2>
           <div className="resume-skills">
@@ -99,7 +110,7 @@ const ResumeDocument = forwardRef(function ResumeDocument({ resume, template = '
       </main>
 
       <footer className="resume-footer">
-        <span>{resume.id === 'sample' ? 'Fully fictional example. All contact and career details are invented.' : 'Fictional sample. Contact details were user-provided; all career details are generated and unverified.'}</span>
+        <span>{resume.id === 'sample' ? 'Fully fictional example. All contact and career details are invented.' : 'Fictional sample. Contact details and any “User-Provided Skills” came from your form; other career content is generated and unverified.'}</span>
         <span>US LETTER</span>
       </footer>
     </article>

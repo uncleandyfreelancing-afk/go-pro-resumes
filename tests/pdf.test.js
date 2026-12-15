@@ -66,6 +66,22 @@ test('all six templates produce valid US Letter PDFs with labeled fictional text
   }
 });
 
+test('user-provided skills are included and clearly labeled in the PDF', async () => {
+  const profile = generateLocalProfile({ dob: personal.dob, professionId: 'software-engineer' });
+  const buffer = await createResumePdf({
+    personal: { ...personal, skills: { core: ['Public speaking'], technical: ['TypeScript'], tools: ['Figma'] } },
+    profile,
+    template: 'modern',
+  });
+  const pages = await inspectPdf(buffer);
+  const text = pages.map((page) => page.text).join(' ');
+  assert.match(text, /USER-PROVIDED SKILLS/i);
+  assert.match(text, /Public speaking/);
+  assert.match(text, /TypeScript/);
+  assert.match(text, /Figma/);
+  assert.match(text, /User-provided details are labeled/);
+});
+
 test('long profiles paginate and repeat continuation labels and page numbers', async () => {
   const profile = generateLocalProfile({ dob: personal.dob, professionId: 'project-manager' });
   while (profile.experience.length < 4) {

@@ -25,7 +25,7 @@ The Express server serves the built frontend when `dist/` exists.
 
 - `/` — marketing landing page with an interactive template preview
 - `/login` — account creation, login, password visibility, validation, and guest access
-- `/app` — the complete resume generator and studio
+- `/app` — the complete resume generator and studio, with an optional Skills tab for core skills, technical skills, and tools
 
 Accounts use scrypt password hashing, encrypted user records, signed HttpOnly session cookies, and rate-limited authentication endpoints. Sessions last seven days. The API exposes `/api/auth/signup`, `/api/auth/login`, `/api/auth/logout`, and `/api/auth/me`. Guest access remains available for the complete resume workflow.
 
@@ -63,7 +63,8 @@ Only an approximate age and timeline constraints are sent to the AI provider. Na
 - Records expire after 24 hours and can be deleted immediately from the workspace.
 - Date of birth shapes the fictional timeline but never appears in the preview or PDF.
 - Every preview and PDF page labels career details as fictional and unverified.
-- Regeneration preserves the entered contact details and avoids previously used professions.
+- Regeneration preserves the entered contact details and user-added skills while avoiding previously used professions.
+- User-added skills appear in a separate **User-Provided Skills** section in the live preview and PDF, distinct from generated qualifications.
 - Contact details are never presented as verification of generated employment, education, skills, or credentials.
 
 For production deployment, use HTTPS, a managed secret for the encryption key, persistent encrypted storage, and appropriate access controls for your hosting environment.
@@ -89,7 +90,7 @@ npm test
 npm run build
 ```
 
-The automated suite covers account creation, login, logout, session persistence, credential encryption, input validation, all professions, regeneration, template changes, deletion, PDF dimensions, text bounds, fictional labels, multi-page output, and Vercel routing.
+The automated suite covers account creation, login, logout, session persistence, credential encryption, input validation, user-skill validation and PDF labeling, all professions, regeneration, template changes, deletion, PDF dimensions, text bounds, fictional labels, multi-page output, and Vercel routing.
 
 With the dev server running, browser workflow tests are also available:
 

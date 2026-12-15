@@ -47,13 +47,17 @@ export function createResumePdf({ personal, profile, template = 'modern' }) {
 
     const linkedin = personal.linkedin ? personal.linkedin.replace(/^https?:\/\/(www\.)?/, '') : '';
     const contact = [personal.phone, personal.email, linkedin].filter(Boolean).join('  •  ');
+    const userSkills = { core: [], technical: [], tools: [], ...personal.skills };
+    const hasUserSkills = Object.values(userSkills).some((list) => list.length > 0);
 
     function sampleNotice(continuation = false) {
       doc.roundedRect(MARGIN, 25, CONTENT_WIDTH, 22, 4).fill('#fff3d6');
       doc.fillColor('#775414').font('Helvetica-Bold').fontSize(7.4).text(
         continuation
           ? 'FICTIONAL SAMPLE — GENERATED CAREER DETAILS ARE NOT VERIFIED.'
-          : 'FICTIONAL SAMPLE — Career history, education, skills & credentials are generated examples.',
+          : hasUserSkills
+            ? 'FICTIONAL SAMPLE — Generated details are unverified; user-provided skills are labeled.'
+            : 'FICTIONAL SAMPLE — Career history, education, skills & credentials are generated examples.',
         MARGIN + 9,
         32,
         { width: CONTENT_WIDTH - 18, align: 'center', lineBreak: false },
@@ -185,6 +189,13 @@ export function createResumePdf({ personal, profile, template = 'modern' }) {
     paragraph(`${profile.education.university}  •  ${profile.education.location}`, { size: style.size, color: style.accent, font: 'Helvetica-Bold', gapAfter: 3 });
     profile.education.highlights.forEach((item) => bullet(item));
 
+    if (hasUserSkills) {
+      section('User-Provided Skills');
+      if (userSkills.core.length) skillRow('Core skills', userSkills.core);
+      if (userSkills.technical.length) skillRow('Technical', userSkills.technical);
+      if (userSkills.tools.length) skillRow('Tools', userSkills.tools);
+    }
+
     section('Skills & Technical Expertise');
     skillRow('Core skills', profile.skills.core);
     skillRow('Technical', profile.skills.technical);
@@ -207,7 +218,7 @@ export function createResumePdf({ personal, profile, template = 'modern' }) {
       doc.switchToPage(index);
       doc.moveTo(MARGIN, 750).lineTo(PAGE_WIDTH - MARGIN, 750).lineWidth(0.45).strokeColor('#d9dce3').stroke();
       doc.fillColor('#737986').font('Helvetica').fontSize(7.2).text(
-        'Fictional sample. Contact details were user-provided; all career details are generated and unverified.',
+        'Fictional sample. User-provided details are labeled; all other career content is generated and unverified.',
         MARGIN,
         758,
         { width: CONTENT_WIDTH - 70, lineBreak: false },

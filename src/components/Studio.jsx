@@ -48,7 +48,7 @@ export default function Studio({ resume, template, onTemplate, onRegenerate, onD
 
           <section className="sidebar-card sample-info-card">
             <div className="sample-info-icon"><ShieldCheck size={19} /></div>
-            <div><h3>Sample, not a credential.</h3><p>Only the contact details came from your form. Employers, degrees, skills, and achievements are fictional and unverified.</p></div>
+            <div><h3>Sample, not a credential.</h3><p>Contact details and any skills you add came from your form. Employers, degrees, generated skills, and achievements are fictional and unverified.</p></div>
             <button type="button" onClick={onDelete}><Trash2 size={13} />Delete stored sample</button>
           </section>
         </aside>

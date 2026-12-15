@@ -15,6 +15,7 @@ const personal = {
   phone: '(555) 010-0199',
   email: 'jordan@example.com',
   linkedin: 'https://www.linkedin.com/in/jordan-sample',
+  skills: { core: ['Leadership'], technical: ['SQL'], tools: ['Figma'] },
 };
 
 function setup() {

@@ -42,6 +42,14 @@ test('personal input validation accepts a valid US profile and normalizes email'
   assert.equal(result.phone, '+1 (555) 010-0199');
 });
 
+test('optional user skills are validated and preserved', () => {
+  const skills = { core: ['Leadership'], technical: ['TypeScript', 'SQL'], tools: ['Figma'] };
+  const result = personalSchema.parse({ ...validPersonal, skills });
+  assert.deepEqual(result.skills, skills);
+  assert.deepEqual(personalSchema.parse(validPersonal).skills, { core: [], technical: [], tools: [] });
+  assert.equal(personalSchema.safeParse({ ...validPersonal, skills: { core: Array(13).fill('Skill') } }).success, false);
+});
+
 test('personal input validation rejects invalid contact details and dates', () => {
   for (const [field, value] of [
     ['email', 'not-an-email'],

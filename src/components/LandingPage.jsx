@@ -65,7 +65,7 @@ export default function LandingPage() {
         <section className="landing-template-section" id="templates">
           <div className="page-shell landing-template-layout">
             <div className="landing-template-copy"><span className="eyebrow"><LayoutTemplate size={14} />FIND YOUR STYLE</span><h2>Professional, never generic.</h2><p>Every template balances clean typography, thoughtful spacing, and easy scanning. Select a style to preview it above.</p><div className="landing-template-grid">{templates.map((item) => <TemplateThumbnail key={item.id} template={item} selected={template === item.id} onClick={() => { setTemplate(item.id); document.querySelector('.landing-visual')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} compact />)}</div></div>
-            <div className="landing-safety-card"><ShieldCheck size={27} /><h3>Clear about what’s fictional.</h3><p>Contact details come from your form. Career history, education, skills, and credentials are generated examples and labeled as such in every preview and PDF.</p><span><LockKeyhole size={14} />Personal details are encrypted at rest</span></div>
+            <div className="landing-safety-card"><ShieldCheck size={27} /><h3>Clear about what’s fictional.</h3><p>Contact details and any skills you add come from your form. Other career history, education, skills, and credentials are generated examples and labeled as such in every preview and PDF.</p><span><LockKeyhole size={14} />Personal details are encrypted at rest</span></div>
           </div>
         </section>
 

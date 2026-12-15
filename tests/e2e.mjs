@@ -36,6 +36,16 @@ assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= w
 await page.screenshot({ path: 'test-results/home-desktop.png', fullPage: false });
 await page.screenshot({ path: 'test-results/home-full.png', fullPage: true });
 
+await page.locator('#skills-tab').click();
+await page.locator('#core-skills').fill('Leadership');
+await page.getByRole('button', { name: 'Add core skills' }).click();
+await page.locator('#technical-skills').fill('TypeScript, SQL');
+await page.getByRole('button', { name: 'Add technical skills' }).click();
+await page.locator('#tool-skills').fill('Figma');
+await page.getByRole('button', { name: 'Add tools & platforms' }).click();
+assert.equal(await page.locator('.skill-chip').count(), 4);
+await page.screenshot({ path: 'test-results/skills-tab.png', fullPage: false });
+await page.locator('#personal-tab').click();
 await page.getByLabel('Full name').fill('Jordan Taylor');
 await page.getByLabel('Date of birth').fill('1990-06-15');
 await page.getByLabel('Phone number').fill('(555) 010-0199');
@@ -51,6 +61,10 @@ assert.match(await page.locator('.resume-name-row h1').textContent(), /Jordan Ta
 assert.match(await page.locator('.resume-contact').textContent(), /\+1 \(555\) 010-0199/);
 assert.doesNotMatch(await page.locator('.resume-document').textContent(), /1990-06-15/);
 assert.match(await page.locator('.resume-sample-banner').textContent(), /FICTIONAL SAMPLE/);
+assert.match(await page.locator('.resume-user-skills').textContent(), /Leadership/);
+assert.match(await page.locator('.resume-user-skills').textContent(), /TypeScript/);
+assert.match(await page.locator('.resume-user-skills').textContent(), /SQL/);
+assert.match(await page.locator('.resume-user-skills').textContent(), /Figma/);
 const originalProfession = await page.locator('.resume-profession').textContent();
 
 for (const template of ['corporate', 'minimalist', 'executive', 'technical', 'creative', 'modern']) {
@@ -65,6 +79,8 @@ await Promise.all([
 await page.waitForFunction((previous) => document.querySelector('.resume-profession')?.textContent !== previous, originalProfession);
 assert.match(await page.locator('.resume-name-row h1').textContent(), /Jordan Taylor/);
 assert.match(await page.locator('.resume-contact').textContent(), /jordan@example.com/);
+assert.match(await page.locator('.resume-user-skills').textContent(), /Leadership/);
+assert.match(await page.locator('.resume-user-skills').textContent(), /TypeScript/);
 assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'Desktop studio has no horizontal overflow');
 await page.screenshot({ path: 'test-results/studio-desktop.png', fullPage: false });
 

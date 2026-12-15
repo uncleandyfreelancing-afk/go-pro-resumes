@@ -5,6 +5,13 @@ import { companyPools, locations, universities } from './data/locations.js';
 
 export const TEMPLATES = ['modern', 'corporate', 'minimalist', 'executive', 'technical', 'creative'];
 
+const skillListSchema = z.array(z.string().trim().min(1, 'Skill names cannot be empty.').max(50, 'Skills must be 50 characters or fewer.')).max(12, 'Add no more than 12 skills per category.').default([]);
+export const userSkillsSchema = z.object({
+  core: skillListSchema,
+  technical: skillListSchema,
+  tools: skillListSchema,
+}).default({ core: [], technical: [], tools: [] });
+
 export const personalSchema = z.object({
   fullName: z.string().trim().min(2, 'Enter your full name.').max(80, 'Name must be 80 characters or fewer.').regex(/^[\p{L}\p{M} .,'-]+$/u, 'Use letters, spaces, and standard name punctuation only.'),
   dob: z.string().date('Enter a valid date of birth.').refine((value) => {
@@ -25,6 +32,7 @@ export const personalSchema = z.object({
       return false;
     }
   }, 'Enter a valid LinkedIn profile URL, such as https://www.linkedin.com/in/yourname.'),
+  skills: userSkillsSchema,
 });
 
 const locationSchema = z.object({
