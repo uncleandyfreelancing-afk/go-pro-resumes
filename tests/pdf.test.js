@@ -58,16 +58,29 @@ test('all six templates produce valid US Letter PDFs with tailored labels and re
   }
 });
 
-test('entry-level PDFs omit empty work and certification sections but include real projects', async () => {
+test('automatic sample PDFs include clearly labeled generated background and projects', async () => {
   const profile = generateLocalProfile({ personal: validPersonal, target });
   const buffer = await createResumePdf({ personal: validPersonal, profile, template: 'modern' });
   const pages = await inspectPdf(buffer);
   const text = pages.map((page) => page.text).join(' ');
-  assert.doesNotMatch(text, /PROFESSIONAL\s+EXPERIENCE/i);
-  assert.doesNotMatch(text, /CERTIFICATIONS/i);
+  assert.match(text, /FICTIONAL SAMPLE/);
+  assert.match(text, /PROFESSIONAL\s+EXPERIENCE/i);
+  assert.match(text, /CERTIFICATIONS/i);
   assert.match(text, /PROJECTS/i);
-  assert.match(text, /Search Quality Research Project/);
-  assert.match(text, /Entry-level AI Response Evaluator/);
+  assert.match(text, /Practice Project/);
+  assert.match(text, /Sample AI Response Evaluator/);
+});
+
+test('young entry-level profiles omit work history while retaining generated education and projects', async () => {
+  const youngPersonal = { ...validPersonal, dob: '2010-06-15' };
+  const profile = generateLocalProfile({ personal: youngPersonal, target });
+  const buffer = await createResumePdf({ personal: youngPersonal, profile, template: 'modern' });
+  const pages = await inspectPdf(buffer);
+  const text = pages.map((page) => page.text).join(' ');
+  assert.equal(profile.experience.length, 0);
+  assert.doesNotMatch(text, /PROFESSIONAL\s+EXPERIENCE/i);
+  assert.match(text, /Entry-level sample AI Response Evaluator/);
+  assert.match(text, /PROJECTS/i);
 });
 
 test('user-provided skills are included and clearly labeled in the PDF', async () => {
@@ -78,7 +91,7 @@ test('user-provided skills are included and clearly labeled in the PDF', async (
   assert.match(text, /USER-PROVIDED SKILLS/i);
   assert.match(text, /Writing/);
   assert.match(text, /Excel/);
-  assert.match(text, /User-provided background only/);
+  assert.match(text, /Fictional background generated for sample purposes/);
 });
 
 test('long user-provided backgrounds paginate with continuation labels and page numbers', async () => {

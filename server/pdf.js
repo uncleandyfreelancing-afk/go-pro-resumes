@@ -28,6 +28,7 @@ const BOTTOM = 62;
 export function createResumePdf({ personal, profile, template = 'modern' }) {
   return new Promise((resolve, reject) => {
     const style = styles[template] || styles.modern;
+    const generatedBackground = Boolean(profile.generatedBackground);
     const doc = new PDFDocument({
       size: 'LETTER',
       margin: 0,
@@ -36,7 +37,7 @@ export function createResumePdf({ personal, profile, template = 'modern' }) {
       info: {
         Title: `${personal.fullName} — ${personal.target ? getRole(personal.target.role, personal.target.customRole).label : 'Remote Work'} Resume Draft`,
         Author: 'Go Pro Resumes',
-        Subject: 'Platform-tailored resume draft using user-provided background',
+        Subject: generatedBackground ? 'Fictional resume sample with generated background' : 'Platform-tailored resume draft using user-provided background',
         Keywords: 'remote work, platform-tailored resume, user-provided background',
         Creator: 'Go Pro Resumes',
       },
@@ -60,8 +61,12 @@ export function createResumePdf({ personal, profile, template = 'modern' }) {
       doc.roundedRect(MARGIN, 25, CONTENT_WIDTH, 22, 4).fill('#fff3d6');
       doc.fillColor('#775414').font('Helvetica-Bold').fontSize(7.4).text(
         continuation
-          ? 'TAILORED DRAFT — REVIEW GENERATED WORDING BEFORE USE.'
-          : 'TAILORED DRAFT — Platform targeting is not employment history; review before use.',
+          ? generatedBackground
+            ? 'FICTIONAL SAMPLE — GENERATED BACKGROUND IS NOT VERIFIED.'
+            : 'TAILORED DRAFT — REVIEW GENERATED WORDING BEFORE USE.'
+          : generatedBackground
+            ? 'FICTIONAL SAMPLE — Employment, education & credentials are generated examples.'
+            : 'TAILORED DRAFT — Platform targeting is not employment history; review before use.',
         MARGIN + 9,
         32,
         { width: CONTENT_WIDTH - 18, align: 'center', lineBreak: false },
@@ -254,7 +259,9 @@ export function createResumePdf({ personal, profile, template = 'modern' }) {
       doc.switchToPage(index);
       doc.moveTo(MARGIN, 750).lineTo(PAGE_WIDTH - MARGIN, 750).lineWidth(0.45).strokeColor('#d9dce3').stroke();
       doc.fillColor('#737986').font('Helvetica').fontSize(7.2).text(
-        'Tailored draft. User-provided background only; platform targeting does not imply employment or qualifications.',
+        generatedBackground
+          ? 'Fictional background generated for sample purposes; contact details and user-provided skills came from the form.'
+          : 'Tailored draft. User-provided background only; platform targeting does not imply employment or qualifications.',
         MARGIN,
         758,
         { width: CONTENT_WIDTH - 70, lineBreak: false },

@@ -1,4 +1,4 @@
-import { Check, Info } from 'lucide-react';
+import { Check, Info, Sparkles } from 'lucide-react';
 import { PLATFORMS, ROLES } from '../platforms.js';
 
 export default function ApplicationFields({ values, onChange, errors, disabled }) {
@@ -49,8 +49,10 @@ export default function ApplicationFields({ values, onChange, errors, disabled }
       <div className={`form-field ${errors.jobDescription ? 'has-error' : ''}`}>
         <div className="field-label-row"><label htmlFor="job-description">Job description</label><span>OPTIONAL</span></div>
         <textarea id="job-description" value={values.jobDescription} onChange={(event) => onChange('jobDescription', event.target.value)} placeholder="Paste the actual job description to prioritize its requirements over generic platform guidance…" rows={5} maxLength={10000} disabled={disabled} />
-        <p className="job-description-note">Actual requirements take priority. We won’t claim qualifications your background doesn’t support.</p>
+        <p className="job-description-note">Actual requirements take priority over generic platform guidance.</p>
       </div>
+
+      <div className="auto-background-note"><Sparkles size={14} /><p><strong>Automatic sample background.</strong> Work history, education, projects, and certifications are generated automatically as clearly labeled fictional samples.</p></div>
     </div>
   );
 }

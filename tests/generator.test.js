@@ -1,21 +1,31 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { generateLocalProfile, generationInputSchema, getEvidenceSkills, personalSchema } from '../server/generator.js';
+import { generateLocalProfile, generationInputSchema, getGeneratedSkills, personalSchema } from '../server/generator.js';
 import { experiencedPersonal, makeTarget, validPersonal } from './fixtures.js';
 
-test('entry-level profiles omit work history and use only supplied education and projects', () => {
+test('automatic background is fictional, varied, and platform-specific', () => {
   const profile = generateLocalProfile({ personal: validPersonal, target: makeTarget() });
-  assert.equal(profile.experience.length, 0);
-  assert.match(profile.summary, /Entry-level AI Response Evaluator/);
+  assert.equal(profile.generatedBackground, true);
+  assert.ok(profile.experience.length > 0);
+  assert.ok(profile.education);
+  assert.ok(profile.projects.length > 0);
+  assert.ok(profile.certifications.length > 0);
+  assert.match(profile.summary, /^Sample AI Response Evaluator/);
   assert.match(profile.summary, /Outlier/);
-  assert.equal(profile.education.university, 'Example State University');
-  assert.equal(profile.projects[0].name, 'Search Quality Research Project');
-  assert.equal(profile.certifications.length, 0);
-  assert.doesNotMatch(profile.summary, /\d+\+? years/i);
+  assert.equal(profile.experience.some((job) => job.company.includes('Outlier')), false);
+  assert.ok(profile.skills.core.length > 0);
+});
+
+test('regeneration changes the generated fictional employer set', () => {
+  const first = generateLocalProfile({ personal: { ...validPersonal, generationSeed: 0 }, target: makeTarget() });
+  const second = generateLocalProfile({ personal: { ...validPersonal, generationSeed: 1 }, target: makeTarget() });
+  assert.notEqual(first.experience[0].company, second.experience[0].company);
+  assert.equal(second.generatedBackground, true);
 });
 
 test('experienced profiles preserve every supplied employer, achievement, and certification', () => {
   const profile = generateLocalProfile({ personal: experiencedPersonal, target: makeTarget() });
+  assert.equal(profile.generatedBackground, false);
   assert.equal(profile.experience[0].company, 'Northstar Content Services');
   assert.equal(profile.experience[0].position, 'Content Reviewer');
   assert.deepEqual(profile.achievements, ['Maintained 98% quality review accuracy']);
@@ -36,7 +46,7 @@ test('platform and role combinations tailor summaries without adding unsupported
   for (const [platform, role] of combinations) {
     const target = makeTarget({ platform, role });
     const profile = generateLocalProfile({ personal: validPersonal, target });
-    const allowed = getEvidenceSkills(validPersonal, target);
+    const allowed = getGeneratedSkills(validPersonal, target, true);
     assert.equal(profile.professionId, role);
     assert.ok(profile.summary.length >= 50);
     for (const category of ['core', 'technical', 'tools']) {

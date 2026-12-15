@@ -115,9 +115,10 @@ export class ResumeStore {
     };
   }
 
-  replaceProfile(id, profile, generationMode) {
+  replaceProfile(id, profile, generationMode, personal) {
     const record = this.records.get(id);
     if (!record) return null;
+    if (personal) record.personal = this.encrypt(personal);
     record.profile = profile;
     record.generationMode = generationMode;
     record.updatedAt = new Date().toISOString();

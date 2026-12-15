@@ -22,17 +22,17 @@ Target roles include AI Trainer, AI Data Annotator, AI Response Evaluator, Searc
 
 Platform and role guidance influences summaries, relevant competencies, and resume terminology. An optional job description takes priority over generic platform guidance. Multiple selected platforms produce separate resume variants with independent previews, template settings, regeneration, and platform-specific PDF filenames.
 
-## Real-background safeguards
+## Automatic background and sample labeling
 
-The generator does **not** invent employment, degrees, certifications, platform experience, technical qualifications, projects, metrics, or achievements.
+The Background input tab has been removed. Work history, education, certifications, and projects are generated automatically from the selected platform and role.
 
-- Work history is omitted when the user selects no previous experience.
-- Education, certifications, and projects appear only when supplied.
-- Entry-level resumes use genuine transferable skills, education, projects, and abilities.
-- User-provided skills remain separately labeled from role-relevant competencies.
-- AI-generated skills must come from an evidence list derived from the supplied background.
+- Generated background sections are explicitly labeled as **fictional sample content** in the preview and every PDF page.
+- Generated employers are fictional and are never the selected application platform.
+- Contact details and user-added skills remain user-provided and separately labeled.
+- Regeneration varies the fictional employer set while preserving contact details, target platform, role, and user-added skills.
+- Younger entry-level profiles omit work history and use generated education and projects instead.
+- Legacy user-provided backgrounds remain preserved and are labeled as tailored drafts rather than fictional samples.
 - Platform names appear only as application targets and never as implied employers.
-- Every generated resume is labeled as a tailored draft for review before use.
 
 ## Run locally
 
@@ -59,7 +59,7 @@ The Express server serves the built frontend when `dist/` exists.
 - `/login` — account creation, login, password visibility, validation, and guest access
 - `/app` — platform-aware resume generator and studio
 
-The generator form includes Personal, Application, Background, and Skills tabs. Accounts use scrypt password hashing, encrypted user records, signed HttpOnly session cookies, and rate-limited authentication endpoints. Sessions last seven days. The API exposes `/api/auth/signup`, `/api/auth/login`, `/api/auth/logout`, and `/api/auth/me`. Guest access remains available for the complete workflow.
+The generator form includes Personal, Application, and Skills tabs. Accounts use scrypt password hashing, encrypted user records, signed HttpOnly session cookies, and rate-limited authentication endpoints. Sessions last seven days. The API exposes `/api/auth/signup`, `/api/auth/login`, `/api/auth/logout`, and `/api/auth/me`. Guest access remains available for the complete workflow.
 
 ## Deploy to Vercel
 
@@ -84,7 +84,7 @@ Copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY` to enable AI-written s
 
 Without a key—or if the AI request fails validation, times out, returns unsupported skills, or is unavailable—the app uses its built-in platform-aware generation engine. The workspace identifies which engine created the draft.
 
-When AI is enabled, the provider receives the selected platform, role, optional job description, user-provided background, skills, and location. Names, phone numbers, email addresses, LinkedIn URLs, exact birth dates, and other contact details are not included in AI requests. API keys remain server-side.
+When AI is enabled, the provider receives the selected platform, role, optional job description, generated sample background, user-provided skills, and location. Names, phone numbers, email addresses, LinkedIn URLs, exact birth dates, and other contact details are not included in AI requests. API keys remain server-side.
 
 ## Privacy and draft safeguards
 
@@ -93,7 +93,7 @@ When AI is enabled, the provider receives the selected platform, role, optional 
 - Authentication sessions use signed HttpOnly, SameSite=Lax cookies; Secure is enabled on Vercel.
 - Resume records expire after 24 hours and can be deleted immediately from the workspace.
 - Date of birth is never shown in the preview or PDF.
-- Regeneration preserves the entered contact details, target platform, role, background, and user-added skills.
+- Regeneration preserves the entered contact details, target platform, role, and user-added skills while varying the fictional background.
 - User-added skills appear in a separate **User-Provided Skills** section.
 - Platform targeting never implies employment, qualifications, or platform experience.
 
@@ -107,7 +107,7 @@ For production deployment, use HTTPS, a managed secret for the encryption key, p
 - `server/auth.js` — scrypt password hashing and signed session cookies
 - `server/app.js` — validated API, rate limits, security headers, authentication, and workflow routes
 - `server/ai.js` — server-only AI tailoring with validated output and evidence-only skill constraints
-- `server/generator.js` — platform/role customization, input schemas, and real-background generation
+- `server/generator.js` — platform/role customization, input schemas, and automatic fictional-background generation
 - `server/data/platforms.js` — platform and role guidance
 - `server/store.js` — encrypted, expiring local personal-detail store
 - `server/blob-store.js` — encrypted private Vercel Blob persistence for serverless deployments
@@ -121,7 +121,7 @@ npm test
 npm run build
 ```
 
-The automated suite covers account creation, login, logout, session persistence, credential encryption, input validation, platform and role combinations, job-description priority, no-fabrication rules, entry-level resumes, real work history, multi-platform generation, regeneration, template changes, deletion, PDF dimensions, text bounds, tailored labels, multi-page output, and Vercel routing.
+The automated suite covers account creation, login, logout, session persistence, credential encryption, input validation, platform and role combinations, job-description priority, automatic fictional backgrounds, regeneration variation, entry-level resumes, legacy user-provided work history, multi-platform generation, template changes, deletion, PDF dimensions, text bounds, sample labels, multi-page output, and Vercel routing.
 
 With the dev server running, browser workflow tests are also available:
 
@@ -130,4 +130,4 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The browser test covers the landing page, account creation, session reloads, logout, multi-platform selection, real education and projects, all six template switches, resume variant switching, regeneration, personal-detail preservation, responsive layouts, and platform-specific PDF downloads. `npm run test:pdf:visual` renders the downloaded PDF pages into `test-results/` for inspection.
+The browser test covers the landing page, account creation, session reloads, logout, multi-platform selection, automatic background generation, all six template switches, resume variant switching, regeneration, personal-detail preservation, responsive layouts, and platform-specific PDF downloads. `npm run test:pdf:visual` renders the downloaded PDF pages into `test-results/` for inspection.

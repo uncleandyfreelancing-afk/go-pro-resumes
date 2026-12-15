@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, BriefcaseBusiness, CalendarDays, Code2, Linkedin, LockKeyhole, Mail, MapPin, Phone, Plus, Sparkles, UserRound, Wrench, X } from 'lucide-react';
 import ApplicationFields from './ApplicationFields.jsx';
-import BackgroundFields from './BackgroundFields.jsx';
 
 export const emptyForm = {
   fullName: '', dob: '', phone: '', email: '', linkedin: '', location: '',
@@ -35,12 +34,6 @@ function validate(values) {
   }
   if (!values.platforms?.length) errors.platforms = 'Select at least one remote work platform.';
   if (values.role === 'other' && values.customRole.trim().length < 2) errors.customRole = 'Enter the remote role you are targeting.';
-  const background = values.background || emptyForm.background;
-  if (background.hasExperience && background.experience.length === 0) errors.background = 'Add a work entry or switch to no previous experience.';
-  if (background.experience.some((job) => !job.company.trim() || !job.position.trim())) errors.background = 'Complete the company and position for each work entry.';
-  if (background.education && (!background.education.degree.trim() || !background.education.university.trim())) errors.background = 'Complete both the degree and institution, or remove education.';
-  if (background.certifications.some((certification) => !certification.name.trim() || !certification.issuer.trim())) errors.background = 'Complete the name and issuer for each certification.';
-  if (background.projects.some((project) => !project.name.trim() || project.description.trim().length < 10)) errors.background = 'Complete each project name and description.';
   return errors;
 }
 
@@ -119,14 +112,12 @@ export default function PersonalForm({ values, onChange, onSubmit, loading, serv
   const [activeTab, setActiveTab] = useState('personal');
   const errors = { ...localErrors, ...serverErrors };
   const skills = { core: [], technical: [], tools: [], ...values.skills };
-  const background = { ...emptyForm.background, ...values.background };
   const applicationValues = { ...values, platforms: values.platforms || [], role: values.role || 'ai-trainer', customRole: values.customRole || '', jobDescription: values.jobDescription || '' };
   const skillCount = Object.values(skills).reduce((total, list) => total + list.length, 0);
 
   useEffect(() => {
     if (serverErrors.skills) setActiveTab('skills');
     if (serverErrors.platforms || serverErrors.customRole || serverErrors.jobDescription) setActiveTab('application');
-    if (serverErrors.background) setActiveTab('background');
   }, [serverErrors]);
 
   async function handleSubmit(event) {
@@ -134,8 +125,7 @@ export default function PersonalForm({ values, onChange, onSubmit, loading, serv
     const nextErrors = validate(values);
     setLocalErrors(nextErrors);
     if (Object.keys(nextErrors).length) {
-      if (nextErrors.background) setActiveTab('background');
-      else if (nextErrors.platforms || nextErrors.customRole) setActiveTab('application');
+      if (nextErrors.platforms || nextErrors.customRole) setActiveTab('application');
       else setActiveTab('personal');
       return;
     }
@@ -155,10 +145,6 @@ export default function PersonalForm({ values, onChange, onSubmit, loading, serv
     onChange({ ...values, [field]: value });
   }
 
-  function updateBackground(nextBackground) {
-    onChange({ ...values, background: nextBackground });
-  }
-
   return (
     <form className="personal-form-card" onSubmit={handleSubmit} noValidate>
       <div className="form-card-heading">
@@ -166,14 +152,13 @@ export default function PersonalForm({ values, onChange, onSubmit, loading, serv
         <div>
           <span className="eyebrow">START WITH THE ESSENTIALS</span>
           <h2>Tell us about you.</h2>
-          <p>Your details. Your target platforms. No invented history.</p>
+          <p>Your details. Your platforms. Automatic sample background.</p>
         </div>
       </div>
 
       <div className="form-tabs" role="tablist" aria-label="Resume input sections">
         <button id="personal-tab" type="button" role="tab" aria-selected={activeTab === 'personal'} aria-controls="personal-panel" className={activeTab === 'personal' ? 'active' : ''} onClick={() => setActiveTab('personal')}>Personal</button>
         <button id="application-tab" type="button" role="tab" aria-selected={activeTab === 'application'} aria-controls="application-panel" className={activeTab === 'application' ? 'active' : ''} onClick={() => setActiveTab('application')}>Application{applicationValues.platforms.length > 0 && <span className="skill-tab-count">{applicationValues.platforms.length}</span>}</button>
-        <button id="background-tab" type="button" role="tab" aria-selected={activeTab === 'background'} aria-controls="background-panel" className={activeTab === 'background' ? 'active' : ''} onClick={() => setActiveTab('background')}>Background</button>
         <button id="skills-tab" type="button" role="tab" aria-selected={activeTab === 'skills'} aria-controls="skills-panel" className={activeTab === 'skills' ? 'active' : ''} onClick={() => setActiveTab('skills')}>Skills{skillCount > 0 && <span className="skill-tab-count">{skillCount}</span>}</button>
       </div>
 
@@ -193,10 +178,6 @@ export default function PersonalForm({ values, onChange, onSubmit, loading, serv
 
       {activeTab === 'application' && <div id="application-panel" role="tabpanel" aria-labelledby="application-tab" className="application-panel">
         <ApplicationFields values={applicationValues} onChange={updateApplication} errors={errors} disabled={loading} />
-      </div>}
-
-      {activeTab === 'background' && <div id="background-panel" role="tabpanel" aria-labelledby="background-tab" className="background-panel">
-        <BackgroundFields background={background} onChange={updateBackground} errors={errors} disabled={loading} />
       </div>}
 
       {activeTab === 'skills' && <div id="skills-panel" role="tabpanel" aria-labelledby="skills-tab" className="skills-panel">

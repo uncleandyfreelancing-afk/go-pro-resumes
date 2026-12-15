@@ -101,9 +101,10 @@ export class VercelBlobStore {
     return this.toPublic(record);
   }
 
-  async replaceProfile(id, profile, generationMode) {
+  async replaceProfile(id, profile, generationMode, personal) {
     const record = await this.readRecord(id);
     if (!record) return null;
+    if (personal) record.personal = this.encrypt(personal);
     record.profile = profile;
     record.generationMode = generationMode;
     record.updatedAt = new Date().toISOString();

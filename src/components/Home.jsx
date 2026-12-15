@@ -23,7 +23,7 @@ export default function Home({ form, setForm, onGenerate, loading, errors, onOpe
           <div className="hero-copy">
             <div className="hero-badge"><Sparkles size={14} /><span>AI-POWERED RESUME SAMPLE STUDIO</span><span className="badge-dot" /><span>US EDITION</span></div>
             <h1>Create Your <span>Professional Resume</span> in Seconds.</h1>
-            <p className="hero-description">Turn your real background into a tailored remote-work resume for the platforms you choose—complete with role-relevant skills and professional formatting.</p>
+            <p className="hero-description">Turn your details into a tailored remote-work resume for the platforms you choose—complete with an automatically generated sample background and role-relevant skills.</p>
             <div className="hero-checks">
               <span><Check size={15} />No writing required</span>
               <span><Check size={15} />No sign-up</span>
@@ -106,7 +106,7 @@ export default function Home({ form, setForm, onGenerate, loading, errors, onOpe
             <h3>Make it yours</h3><p>Switch templates, regenerate for a fresh career path, and download a polished multi-page PDF.</p>
           </article>
         </div>
-        <div className="fiction-notice"><ShieldCheck size={22} /><div><strong>Clear by design.</strong><span>Your background stays yours. Employment, education, and certifications come only from your input. Platform selection guides wording and never implies platform experience.</span></div></div>
+        <div className="fiction-notice"><ShieldCheck size={22} /><div><strong>Automatic, clearly labeled background.</strong><span>Employment, education, certifications, and projects are generated as fictional samples. Contact details and user-added skills remain user-provided. Platform selection never implies platform experience.</span></div></div>
       </section>
 
       <section className="bottom-cta page-shell">

@@ -23,19 +23,9 @@ export const validPersonal = {
   background: {
     hasExperience: false,
     experience: [],
-    education: {
-      degree: 'B.A. in English',
-      university: 'Example State University',
-      location: 'Austin, TX',
-      graduationYear: '2024',
-      highlights: ['Research methods and academic writing'],
-    },
+    education: null,
     certifications: [],
-    projects: [{
-      name: 'Search Quality Research Project',
-      description: 'Compared search results, documented relevance judgments, and checked sources for accuracy.',
-      skills: ['Research', 'Fact-checking', 'Excel'],
-    }],
+    projects: [],
   },
   target: makeTarget(),
 };
@@ -56,5 +46,12 @@ export const experiencedPersonal = {
     }],
     certifications: [{ name: 'Google Data Analytics', issuer: 'Google', year: '2023' }],
     projects: [],
+    education: {
+      degree: 'B.A. in English',
+      university: 'Example State University',
+      location: 'Austin, TX',
+      graduationYear: '2024',
+      highlights: ['Research methods and academic writing'],
+    },
   },
 };

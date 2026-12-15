@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { generateLocalProfile, getEvidenceSkills, profileSchema } from './generator.js';
+import { generateLocalProfile, getGeneratedSkills, profileSchema } from './generator.js';
 import { getPlatform, getRole } from './data/platforms.js';
 
 const tailoringSchema = z.object({
@@ -15,7 +15,7 @@ async function generateWithAI({ personal, target }) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 25_000);
   const localProfile = generateLocalProfile({ personal, target });
-  const allowedSkills = getEvidenceSkills(personal, target);
+  const allowedSkills = getGeneratedSkills(personal, target, localProfile.generatedBackground);
   const platform = getPlatform(target.platform);
   const role = getRole(target.role, target.customRole);
 
@@ -32,10 +32,10 @@ async function generateWithAI({ personal, target }) {
         model: process.env.ANTHROPIC_MODEL || 'claude-sonnet-5-5',
         max_tokens: 2000,
         temperature: 0.7,
-        system: 'You tailor resumes for remote-work platforms. Never invent employment, degrees, certifications, platform experience, technical qualifications, metrics, projects, or achievements. The selected platform is an application target, never an employer unless the user separately provided it as work history. Use only supplied facts. Entry-level candidates must not be given fabricated experience. A supplied job description takes priority over generic platform suggestions, but unsupported requirements must not be claimed as user qualifications. Return only valid JSON with no markdown.',
+        system: 'You tailor fictional resume samples for remote-work platforms. Generated employment, education, certifications, projects, and competencies are fictional sample content and must never be presented as verified user history. The selected platform is an application target, never an employer. Do not imply platform employment. A supplied job description takes priority over generic platform suggestions. Return only valid JSON with no markdown.',
         messages: [{
           role: 'user',
-          content: `Write a professional summary and select role-relevant skills for a ${role.label} resume targeting ${platform.label}. Platform focus areas are guidance only: ${platform.focus.join(', ')}. The summary must be ATS-friendly, natural, specific, and no longer than 110 words. Do not imply that the user has worked for the platform. Select skills ONLY from the exact allowedSkills arrays; do not create or normalize new skill names. If an array is empty, return an empty array. Return {"summary":"...","skills":{"core":[],"technical":[],"tools":[]}}.\n\n${JSON.stringify({ background: personal.background, userSkills: personal.skills, location: personal.location, jobDescription: target.jobDescription, allowedSkills })}`,
+          content: `Write a professional summary and select role-relevant skills for a fictional ${role.label} resume sample targeting ${platform.label}. Platform focus areas are guidance only: ${platform.focus.join(', ')}. The summary must be ATS-friendly, natural, specific, clearly identified as a sample, and no longer than 110 words. Do not imply that the user has worked for the platform. Select skills ONLY from the exact allowedSkills arrays; do not create or normalize new skill names. If an array is empty, return an empty array. Return {"summary":"...","skills":{"core":[],"technical":[],"tools":[]}}.\n\n${JSON.stringify({ generatedBackground: localProfile.generatedBackground, generatedProfile: { experience: localProfile.experience, education: localProfile.education, projects: localProfile.projects }, userSkills: personal.skills, location: personal.location, jobDescription: target.jobDescription, allowedSkills })}`,
         }],
       }),
     });

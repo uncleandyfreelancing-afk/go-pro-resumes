@@ -6,6 +6,7 @@ import { platformLabel } from '../platforms.js';
 
 export default function Studio({ resume, variants = [], onVariantChange, template, onTemplate, onRegenerate, onDownload, onEdit, onDelete, regenerating, downloading }) {
   const currentTemplate = templates.find((item) => item.id === template) || templates[0];
+  const generatedBackground = Boolean(resume.profile.generatedBackground);
   const initials = resume.personal.fullName.split(/\s+/).map((part) => part[0]).slice(0, 2).join('').toUpperCase();
 
   return (
@@ -34,7 +35,7 @@ export default function Studio({ resume, variants = [], onVariantChange, templat
             <div className="sidebar-card-title"><span>YOUR DETAILS</span><button type="button" onClick={onEdit} aria-label="Edit personal details"><Pencil size={14} /></button></div>
             <div className="personal-identity"><div className="initials-avatar">{initials}</div><div><h2>{resume.personal.fullName}</h2><p>{resume.profile.title}</p></div></div>
             <div className="personal-contact"><span><Mail size={14} />{resume.personal.email}</span><span><Phone size={14} />{resume.personal.phone}</span></div>
-            <div className="generation-badge"><WandSparkles size={14} /><span>{resume.generationMode === 'ai' ? 'AI-tailored draft' : 'Smart engine tailored draft'}</span></div>
+            <div className="generation-badge"><WandSparkles size={14} /><span>{generatedBackground ? (resume.generationMode === 'ai' ? 'AI-generated sample' : 'Smart engine sample') : (resume.generationMode === 'ai' ? 'AI-tailored draft' : 'Smart engine tailored draft')}</span></div>
             <button type="button" className="edit-details-button" onClick={onEdit}><ArrowLeft size={14} />Edit personal details</button>
           </section>
 
@@ -58,7 +59,7 @@ export default function Studio({ resume, variants = [], onVariantChange, templat
 
           <section className="sidebar-card sample-info-card">
             <div className="sample-info-icon"><ShieldCheck size={19} /></div>
-            <div><h3>Draft, not a credential.</h3><p>Work history, education, and certifications come only from your input. Platform targeting never implies platform employment.</p></div>
+            <div><h3>{generatedBackground ? 'Fictional sample background.' : 'Draft, not a credential.'}</h3><p>{generatedBackground ? 'Employment, education, certifications, and projects are generated fictional samples. Contact details and user-added skills remain user-provided.' : 'Work history, education, and certifications come only from your input. Platform targeting never implies platform employment.'}</p></div>
             <button type="button" onClick={onDelete}><Trash2 size={13} />Delete stored resume</button>
           </section>
         </aside>
@@ -68,7 +69,7 @@ export default function Studio({ resume, variants = [], onVariantChange, templat
             <div><Eye size={16} /><span>Live preview</span><span className="toolbar-divider" /><strong>{currentTemplate.name}</strong></div>
             <div><span className="paper-size">US LETTER</span><span>8.5 × 11 in</span></div>
           </div>
-          <div className="workspace-fiction-notice"><FlaskConical size={15} /><span><strong>Tailored draft.</strong> Review generated wording before use. Platform targeting is not employment history.</span></div>
+          <div className="workspace-fiction-notice"><FlaskConical size={15} /><span><strong>{generatedBackground ? 'Fictional sample.' : 'Tailored draft.'}</strong> {generatedBackground ? 'Background is generated and unverified. Platform targeting is not employment history.' : 'Review generated wording before use. Platform targeting is not employment history.'}</span></div>
           <div className="studio-preview-area">
             {regenerating && <div className="regenerating-overlay"><div><span className="large-spinner"><Sparkles size={25} /></span><h3>Tailoring your {resume.personal.target ? platformLabel(resume.personal.target.platform) : 'platform'} resume…</h3><p>Your personal details and background will stay exactly the same.</p></div></div>}
             <ResumePreview resume={resume} template={template} maxScale={0.92} />

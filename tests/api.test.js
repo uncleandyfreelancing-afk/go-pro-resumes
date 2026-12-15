@@ -33,8 +33,9 @@ test('multi-platform generation, regeneration, template, PDF, and delete workflo
   assert.equal(appen.personal.target.platform, 'appen');
   assert.notEqual(outlier.profile.summary, appen.profile.summary);
   assert.equal(outlier.draft, true);
-  assert.equal(outlier.fictional, false);
-  assert.equal(outlier.profile.experience.length, 0);
+  assert.equal(outlier.fictional, true);
+  assert.ok(outlier.profile.experience.length > 0);
+  assert.equal(outlier.profile.generatedBackground, true);
 
   const storedText = readFileSync(path.join(directory, 'resumes.json'), 'utf8');
   assert.doesNotMatch(storedText, /Jordan Taylor/);
@@ -43,7 +44,7 @@ test('multi-platform generation, regeneration, template, PDF, and delete workflo
   const regenerated = await request(app).post(`/api/resumes/${outlier.id}/regenerate`).expect(200);
   assert.equal(regenerated.body.resume.personal.target.platform, 'outlier');
   assert.equal(regenerated.body.resume.profile.professionId, 'ai-response-evaluator');
-  assert.deepEqual(regenerated.body.resume.personal, outlier.personal);
+  assert.deepEqual(regenerated.body.resume.personal, { ...outlier.personal, generationSeed: 1 });
 
   await request(app).patch(`/api/resumes/${outlier.id}/template`).send({ template: 'technical' }).expect(200, { template: 'technical' });
   await request(app).patch(`/api/resumes/${outlier.id}/template`).send({ template: 'unknown' }).expect(400);
@@ -73,7 +74,7 @@ test('serverless fallback preserves target, background, and PDF export after sto
     .send({ personal: original.personal, template: 'executive' })
     .expect(200);
   assert.equal(regenerated.body.resume.personal.target.platform, 'outlier');
-  assert.deepEqual(regenerated.body.resume.personal, original.personal);
+  assert.deepEqual(regenerated.body.resume.personal, { ...original.personal, generationSeed: 1 });
   assert.equal(regenerated.body.resume.template, 'executive');
 
   const replacement = regenerated.body.resume;

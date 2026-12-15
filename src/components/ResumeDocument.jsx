@@ -11,13 +11,14 @@ const ResumeDocument = forwardRef(function ResumeDocument({ resume, template = '
   const locationLabel = typeof profile.location === 'string' ? profile.location : profile.location ? `${profile.location.city}, ${profile.location.state}` : '';
   const projects = profile.projects || [];
   const hasGeneratedSkills = Object.values(profile.skills).some((list) => list.length > 0);
+  const isGeneratedSample = resume.id === 'sample' || profile.generatedBackground;
 
   return (
     <article ref={ref} className={`resume-document resume-${template}`} aria-label={`Fictional resume sample for ${personal.fullName}`}>
       <div className="resume-sample-banner">
         <FlaskConical size={12} strokeWidth={2.2} />
-        <strong>{resume.id === 'sample' ? 'FICTIONAL SAMPLE' : 'TAILORED DRAFT'}</strong>
-        <span>{resume.id === 'sample' ? 'Generated career details are not verified' : 'Platform targeting is not employment history'}</span>
+        <strong>{isGeneratedSample ? 'FICTIONAL SAMPLE' : 'TAILORED DRAFT'}</strong>
+        <span>{isGeneratedSample ? 'Fictional background generated for sample use' : 'Platform targeting is not employment history'}</span>
       </div>
 
       <header className="resume-header">
@@ -129,7 +130,7 @@ const ResumeDocument = forwardRef(function ResumeDocument({ resume, template = '
       </main>
 
       <footer className="resume-footer">
-        <span>{resume.id === 'sample' ? 'Fully fictional example. All contact and career details are invented.' : 'Tailored draft. User-provided background only; platform targeting does not imply employment or qualifications.'}</span>
+        <span>{resume.id === 'sample' ? 'Fully fictional example. All contact and career details are invented.' : isGeneratedSample ? 'Fictional background generated for sample purposes; contact details and user-provided skills came from your form.' : 'Tailored draft. User-provided background only; platform targeting does not imply employment or qualifications.'}</span>
         <span>US LETTER</span>
       </footer>
     </article>

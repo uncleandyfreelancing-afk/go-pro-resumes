@@ -34,9 +34,11 @@ function publicResume(record) {
     personal: record.personal,
     profile: record.profile,
     generationMode: record.generationMode,
-    fictional: false,
+    fictional: Boolean(record.profile.generatedBackground),
     draft: true,
-    notice: 'Background comes from user input. Platform targeting does not imply employment or qualifications.',
+    notice: record.profile.generatedBackground
+      ? 'Employment, education, certifications, and projects are fictional generated samples. Contact details and user-added skills are user-provided.'
+      : 'Background comes from user input. Platform targeting does not imply employment or qualifications.',
     template: record.template,
   };
 }
@@ -203,9 +205,10 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
           projects: legacy?.projects || [],
         };
       }
+      personal.generationSeed = (personal.generationSeed || 0) + 1;
       const { profile, generationMode } = await generateProfile({ personal, target });
       let resume = existing
-        ? await store.replaceProfile(req.params.id, profile, generationMode)
+        ? await store.replaceProfile(req.params.id, profile, generationMode, personal)
         : await store.create({ personal, profile, generationMode });
       const requestedTemplate = templateSchema.safeParse(req.body?.template);
       if (!existing && requestedTemplate.success) resume = await store.setTemplate(resume.id, requestedTemplate.data);

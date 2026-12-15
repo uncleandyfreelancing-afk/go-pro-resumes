@@ -65,7 +65,7 @@ export default function LandingPage() {
         <section className="landing-template-section" id="templates">
           <div className="page-shell landing-template-layout">
             <div className="landing-template-copy"><span className="eyebrow"><LayoutTemplate size={14} />FIND YOUR STYLE</span><h2>Professional, never generic.</h2><p>Every template balances clean typography, thoughtful spacing, and easy scanning. Select a style to preview it above.</p><div className="landing-template-grid">{templates.map((item) => <TemplateThumbnail key={item.id} template={item} selected={template === item.id} onClick={() => { setTemplate(item.id); document.querySelector('.landing-visual')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} compact />)}</div></div>
-            <div className="landing-safety-card"><ShieldCheck size={27} /><h3>Your background stays yours.</h3><p>Employment, education, and certifications come only from your input. Platform selection guides wording and never implies platform experience. Review every tailored draft before use.</p><span><LockKeyhole size={14} />Personal details are encrypted at rest</span></div>
+            <div className="landing-safety-card"><ShieldCheck size={27} /><h3>Automatic, clearly labeled background.</h3><p>Work history, education, certifications, and projects are generated as fictional samples. Your contact details and user-added skills remain user-provided. Platform selection never implies platform experience.</p><span><LockKeyhole size={14} />Personal details are encrypted at rest</span></div>
           </div>
         </section>
 
