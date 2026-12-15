@@ -9,9 +9,18 @@ import { personalSchema, profileSchema, TEMPLATES } from './generator.js';
 import { createResumePdf } from './pdf.js';
 import { ResumeStore } from './store.js';
 import { VercelBlobStore } from './blob-store.js';
+import { clearedSessionCookie, createSessionToken, getSessionUser, hashPassword, sessionCookie, verifyPassword } from './auth.js';
 
 const idSchema = z.string().uuid();
 const templateSchema = z.enum(TEMPLATES);
+const passwordSchema = z.string().min(8, 'Use at least 8 characters.').max(72, 'Password must be 72 characters or fewer.').regex(/[A-Za-z]/, 'Include at least one letter.').regex(/\d/, 'Include at least one number.');
+const loginSchema = z.object({
+  email: personalSchema.shape.email,
+  password: passwordSchema,
+});
+const signupSchema = loginSchema.extend({
+  name: personalSchema.shape.fullName,
+});
 
 function validationFields(error) {
   return Object.fromEntries(error.issues.map((issue) => [issue.path[0] || 'form', issue.message]));
@@ -71,6 +80,56 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
     limit: 80,
     standardHeaders: 'draft-8',
     legacyHeaders: false,
+  });
+  const authLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 20,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    handler: (_req, res) => res.status(429).json({ error: 'Too many sign-in attempts. Please try again in a few minutes.' }),
+  });
+
+  function issueSession(res, req, user) {
+    const secure = Boolean(process.env.VERCEL) || process.env.COOKIE_SECURE === 'true';
+    res.set('Set-Cookie', sessionCookie(createSessionToken(user, store.sessionSecret()), secure));
+  }
+
+  app.get('/api/auth/me', (req, res) => {
+    const session = getSessionUser(req, store.sessionSecret());
+    res.json({ user: session ? { id: session.sub, email: session.email, name: session.name } : null });
+  });
+
+  app.post('/api/auth/signup', authLimiter, async (req, res, next) => {
+    try {
+      const parsed = signupSchema.safeParse(req.body);
+      if (!parsed.success) return res.status(400).json({ error: 'Please check the highlighted fields.', fields: validationFields(parsed.error) });
+      const passwordHash = await hashPassword(parsed.data.password);
+      const user = await store.createUser({ ...parsed.data, passwordHash });
+      issueSession(res, req, user);
+      res.status(201).json({ user });
+    } catch (error) {
+      if (error.code === 'EMAIL_EXISTS') return res.status(409).json({ error: 'An account with this email already exists. Try logging in.' });
+      next(error);
+    }
+  });
+
+  app.post('/api/auth/login', authLimiter, async (req, res, next) => {
+    try {
+      const parsed = loginSchema.safeParse(req.body);
+      if (!parsed.success) return res.status(400).json({ error: 'Please check the highlighted fields.', fields: validationFields(parsed.error) });
+      const user = await store.findUserByEmail(parsed.data.email);
+      if (!user || !await verifyPassword(parsed.data.password, user.passwordHash)) return res.status(401).json({ error: 'Invalid email or password.' });
+      issueSession(res, req, user);
+      res.json({ user: { id: user.id, name: user.name, email: user.email } });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  app.post('/api/auth/logout', (req, res) => {
+    const secure = Boolean(process.env.VERCEL) || process.env.COOKIE_SECURE === 'true';
+    res.set('Set-Cookie', clearedSessionCookie(secure));
+    res.json({ user: null });
   });
 
   app.get('/api/health', (_req, res) => {

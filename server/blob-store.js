@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, randomBytes, randomUUID } from 'node:crypto';
+import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from 'node:crypto';
 import { del, get as getBlob, list, put } from '@vercel/blob';
 
 const RETENTION_MS = 24 * 60 * 60 * 1000;
@@ -127,5 +127,40 @@ export class VercelBlobStore {
     if (!record) return false;
     await del(this.pathname(id), { token: this.token });
     return true;
+  }
+
+  sessionSecret() {
+    return this.key;
+  }
+
+  userPath(email) {
+    return `users/${createHash('sha256').update(email).digest('hex')}.json`;
+  }
+
+  async createUser({ name, email, passwordHash }) {
+    if (await this.findUserByEmail(email)) {
+      const error = new Error('An account with this email already exists.');
+      error.code = 'EMAIL_EXISTS';
+      throw error;
+    }
+    const user = { id: randomUUID(), createdAt: new Date().toISOString() };
+    await put(this.userPath(email), JSON.stringify({
+      ...user,
+      credentials: this.encrypt({ name, email, passwordHash }),
+    }), {
+      access: 'private',
+      contentType: 'application/json',
+      addRandomSuffix: false,
+      allowOverwrite: false,
+      token: this.token,
+    });
+    return { id: user.id, name, email };
+  }
+
+  async findUserByEmail(email) {
+    const result = await getBlob(this.userPath(email), { access: 'private', token: this.token, useCache: false });
+    if (!result || result.statusCode !== 200) return null;
+    const record = await new Response(result.stream).json();
+    return { id: record.id, ...this.decrypt(record.credentials) };
   }
 }

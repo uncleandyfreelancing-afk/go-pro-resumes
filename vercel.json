@@ -9,7 +9,9 @@
     }
   },
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "/api/index?path=$1" }
+    { "source": "/api/(.*)", "destination": "/api/index?path=$1" },
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/app", "destination": "/index.html" }
   ],
   "headers": [
     {

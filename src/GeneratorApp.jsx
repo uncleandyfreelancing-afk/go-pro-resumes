@@ -1,0 +1,213 @@
+import { useEffect, useState } from 'react';
+import { AlertCircle, ArrowRight, CheckCircle2, FlaskConical, LogOut, Sparkles, UserRound, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from './auth.jsx';
+import Home from './components/Home.jsx';
+import Studio from './components/Studio.jsx';
+import ResumePreview from './components/ResumePreview.jsx';
+import { emptyForm } from './components/PersonalForm.jsx';
+import { sampleResume, templates } from './sample.js';
+
+function Navbar({ studio, onHome, onOpenSample, onEdit }) {
+  const navigate = useNavigate();
+  const { user, logout } = useAuth();
+  return (
+    <header className={`site-header ${studio ? 'studio-header' : ''}`}>
+      <nav className="navbar page-shell wide-shell" aria-label="Main navigation">
+        <button className="brand" type="button" onClick={onHome} aria-label="Go Pro Resumes home">
+          <span className="brand-mark"><Sparkles size={20} strokeWidth={2.2} /></span>
+          <span className="brand-word">go pro</span>
+          <span className="brand-divider" />
+          <span className="brand-subtitle">RESUMES</span>
+        </button>
+        {!studio && <div className="nav-links"><a href="#generator">Generator</a><a href="#templates">Templates</a><a href="#how-it-works">How it works</a></div>}
+        {studio && <div className="studio-nav-status"><span className="live-dot" />SAMPLE WORKSPACE</div>}
+        <div className="nav-actions">
+          <button className="sample-nav-button" type="button" onClick={() => onOpenSample('modern')}><FlaskConical size={15} />View sample</button>
+          <button className="auth-nav-button" type="button" onClick={user ? logout : () => navigate('/login')} title={user ? `Signed in as ${user.email}` : 'Log in'}>{user ? <LogOut size={14} /> : <UserRound size={14} />}<span>{user ? 'Log out' : 'Log in'}</span></button>
+          <button className="nav-cta" type="button" onClick={studio ? onEdit : () => document.getElementById('generator')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>{studio ? 'Edit details' : 'Create a sample'}<ArrowRight size={15} /></button>
+        </div>
+      </nav>
+    </header>
+  );
+}
+
+function SampleModal({ template, onClose }) {
+  useEffect(() => {
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (event) => { if (event.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [onClose]);
+
+  const name = templates.find((item) => item.id === template)?.name || 'Modern Professional';
+  return (
+    <div className="modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+      <section className="sample-modal" role="dialog" aria-modal="true" aria-labelledby="sample-modal-title">
+        <header className="sample-modal-header">
+          <div><span className="eyebrow"><FlaskConical size={13} />FULLY FICTIONAL EXAMPLE</span><h2 id="sample-modal-title">{name}</h2></div>
+          <button type="button" onClick={onClose} aria-label="Close sample preview"><X size={20} /></button>
+        </header>
+        <div className="sample-modal-notice">Every detail in this example—including the name and contact information—is invented.</div>
+        <div className="sample-modal-preview"><ResumePreview resume={sampleResume} template={template} maxScale={0.9} /></div>
+      </section>
+    </div>
+  );
+}
+
+async function responseJson(response) {
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const error = new Error(data.error || 'The request could not be completed.');
+    error.fields = data.fields;
+    throw error;
+  }
+  return data;
+}
+
+export default function GeneratorApp() {
+  const navigate = useNavigate();
+  const [view, setView] = useState('home');
+  const [form, setForm] = useState(emptyForm);
+  const [errors, setErrors] = useState({});
+  const [resume, setResume] = useState(null);
+  const [template, setTemplate] = useState('modern');
+  const [generating, setGenerating] = useState(false);
+  const [regenerating, setRegenerating] = useState(false);
+  const [downloading, setDownloading] = useState(false);
+  const [sampleModal, setSampleModal] = useState(null);
+  const [toast, setToast] = useState(null);
+
+  useEffect(() => {
+    if (!toast) return;
+    const timeout = setTimeout(() => setToast(null), 4500);
+    return () => clearTimeout(timeout);
+  }, [toast]);
+
+  function scrollTop() {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  async function handleGenerate() {
+    setGenerating(true);
+    setErrors({});
+    try {
+      const response = await fetch('/api/resumes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+      const data = await responseJson(response);
+      setResume(data.resume);
+      setTemplate(data.resume.template || 'modern');
+      setView('studio');
+      scrollTop();
+    } catch (error) {
+      setErrors(error.fields || { form: error.message || 'Unable to connect. Please try again.' });
+    } finally {
+      setGenerating(false);
+    }
+  }
+
+  async function handleRegenerate() {
+    if (!resume) return;
+    setRegenerating(true);
+    try {
+      const response = await fetch(`/api/resumes/${resume.id}/regenerate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ personal: resume.personal, currentProfession: resume.profile.professionId, template }),
+      });
+      const data = await responseJson(response);
+      setResume(data.resume);
+      setToast({ type: 'success', message: `New ${data.resume.profile.title} sample created. Your details were preserved.` });
+    } catch (error) {
+      setToast({ type: 'error', message: error.message });
+    } finally {
+      setRegenerating(false);
+    }
+  }
+
+  async function handleTemplate(nextTemplate) {
+    if (!resume || nextTemplate === template) return;
+    setTemplate(nextTemplate);
+    setResume({ ...resume, template: nextTemplate });
+    try {
+      const response = await fetch(`/api/resumes/${resume.id}/template`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ template: nextTemplate }),
+      });
+      await responseJson(response);
+    } catch {
+      setToast({ type: 'error', message: 'Template changed in the preview, but could not be saved. Download will still use your selection.' });
+    }
+  }
+
+  async function handleDownload() {
+    if (!resume) return;
+    setDownloading(true);
+    try {
+      const response = await fetch(`/api/resumes/${resume.id}/pdf`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ template, resume }),
+      });
+      if (!response.ok) await responseJson(response);
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      const safeName = resume.personal.fullName.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'resume';
+      link.href = url;
+      link.download = `${safeName}-fictional-resume.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setToast({ type: 'success', message: 'Your US Letter PDF is ready. Check your downloads.' });
+    } catch (error) {
+      setToast({ type: 'error', message: error.message || 'PDF download failed. Please try again.' });
+    } finally {
+      setDownloading(false);
+    }
+  }
+
+  function handleEdit() {
+    if (resume) setForm(resume.personal);
+    setErrors({});
+    setView('home');
+    setTimeout(() => document.getElementById('generator')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+  }
+
+  async function handleDelete() {
+    if (!resume || !window.confirm('Delete this stored sample and its personal details? This cannot be undone.')) return;
+    try {
+      const response = await fetch(`/api/resumes/${resume.id}`, { method: 'DELETE' });
+      if (!response.ok) await responseJson(response);
+      setResume(null);
+      setForm(emptyForm);
+      setView('home');
+      setToast({ type: 'success', message: 'Stored sample and personal details deleted.' });
+      scrollTop();
+    } catch (error) {
+      setToast({ type: 'error', message: error.message });
+    }
+  }
+
+  return (
+    <div className="app">
+      <Navbar studio={view === 'studio'} onHome={() => navigate('/')} onOpenSample={setSampleModal} onEdit={handleEdit} />
+      {view === 'home' ? (
+        <Home form={form} setForm={setForm} onGenerate={handleGenerate} loading={generating} errors={errors} onOpenSample={setSampleModal} />
+      ) : resume ? (
+        <Studio resume={resume} template={template} onTemplate={handleTemplate} onRegenerate={handleRegenerate} onDownload={handleDownload} onEdit={handleEdit} onDelete={handleDelete} regenerating={regenerating} downloading={downloading} />
+      ) : null}
+      {sampleModal && <SampleModal template={sampleModal} onClose={() => setSampleModal(null)} />}
+      {toast && <div className={`toast toast-${toast.type}`} role="status">{toast.type === 'success' ? <CheckCircle2 size={19} /> : <AlertCircle size={19} />}<span>{toast.message}</span><button type="button" onClick={() => setToast(null)} aria-label="Dismiss notification"><X size={15} /></button></div>}
+    </div>
+  );
+}

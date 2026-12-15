@@ -11,9 +11,28 @@ page.on('pageerror', (error) => errors.push(error.message));
 page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
 
 await page.goto('http://127.0.0.1:5173', { waitUntil: 'networkidle' });
+await page.getByRole('heading', { name: 'Go further with a resume that stands out.' }).waitFor();
+assert.equal(await page.locator('.landing-template-grid .template-option').count(), 6);
+assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'Desktop landing has no horizontal overflow');
+await page.screenshot({ path: 'test-results/landing-desktop.png', fullPage: false });
+await page.getByRole('link', { name: 'Log in' }).click();
+await page.waitForURL('**/login');
+await page.getByRole('heading', { name: 'Log in to your account.' }).waitFor();
+await page.screenshot({ path: 'test-results/login-desktop.png', fullPage: false });
+await page.getByRole('tab', { name: 'Create account' }).click();
+await page.getByLabel('Full name').fill('Jordan Taylor');
+await page.getByLabel('Email address').fill(`jordan+${Date.now()}@example.com`);
+await page.locator('#auth-password').fill('SamplePass123');
+await Promise.all([
+  page.waitForURL('**/app'),
+  page.getByRole('button', { name: 'Create free account' }).click(),
+]);
+await page.getByRole('button', { name: 'Log out' }).waitFor();
+await page.reload({ waitUntil: 'networkidle' });
+await page.getByRole('button', { name: 'Log out' }).waitFor();
 await page.getByRole('heading', { name: 'Create Your Professional Resume in Seconds.' }).waitFor();
 assert.equal(await page.locator('.showcase-template-list .template-option').count(), 6);
-assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'Desktop home has no horizontal overflow');
+assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'Desktop generator has no horizontal overflow');
 await page.screenshot({ path: 'test-results/home-desktop.png', fullPage: false });
 await page.screenshot({ path: 'test-results/home-full.png', fullPage: true });
 
@@ -54,12 +73,23 @@ await page.getByRole('button', { name: 'Download PDF' }).click();
 const download = await downloadPromise;
 await download.saveAs('test-results/generated-resume.pdf');
 assert.match(download.suggestedFilename(), /fictional-resume\.pdf$/);
+await page.getByRole('button', { name: 'Log out' }).click();
+await page.getByRole('button', { name: 'Log in' }).waitFor();
 
 const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, acceptDownloads: true, isMobile: true, hasTouch: true });
 const mobilePage = await mobile.newPage();
 mobilePage.on('pageerror', (error) => errors.push(error.message));
 await mobilePage.goto('http://127.0.0.1:5173', { waitUntil: 'networkidle' });
-assert.equal(await mobilePage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'Mobile home has no horizontal overflow');
+await mobilePage.getByRole('heading', { name: 'Go further with a resume that stands out.' }).waitFor();
+assert.equal(await mobilePage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'Mobile landing has no horizontal overflow');
+await mobilePage.screenshot({ path: 'test-results/landing-mobile.png', fullPage: false });
+await mobilePage.goto('http://127.0.0.1:5173/login', { waitUntil: 'networkidle' });
+await mobilePage.getByRole('heading', { name: 'Log in to your account.' }).waitFor();
+assert.equal(await mobilePage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'Mobile login has no horizontal overflow');
+await mobilePage.screenshot({ path: 'test-results/login-mobile.png', fullPage: false });
+await mobilePage.goto('http://127.0.0.1:5173/app', { waitUntil: 'networkidle' });
+await mobilePage.getByRole('heading', { name: 'Create Your Professional Resume in Seconds.' }).waitFor();
+assert.equal(await mobilePage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'Mobile generator has no horizontal overflow');
 await mobilePage.screenshot({ path: 'test-results/home-mobile.png', fullPage: false });
 await mobilePage.getByLabel('Full name').fill('Jordan Taylor');
 await mobilePage.getByLabel('Date of birth').fill('1990-06-15');

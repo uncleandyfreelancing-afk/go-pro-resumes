@@ -9,9 +9,11 @@ export class ResumeStore {
   constructor(directory = process.env.RESUME_DATA_DIR || (process.env.VERCEL ? path.join(os.tmpdir(), 'go-pro-resumes') : path.resolve('.data'))) {
     this.directory = directory;
     this.file = path.join(directory, 'resumes.json');
+    this.usersFile = path.join(directory, 'users.json');
     mkdirSync(directory, { recursive: true, mode: 0o700 });
     this.key = this.loadKey();
-    this.records = this.loadRecords();
+    this.records = this.loadRecords(this.file, 'resume');
+    this.users = this.loadRecords(this.usersFile, 'user');
     this.cleanup();
   }
 
@@ -28,13 +30,13 @@ export class ResumeStore {
     return key;
   }
 
-  loadRecords() {
-    if (!existsSync(this.file)) return new Map();
+  loadRecords(file = this.file, label = 'resume') {
+    if (!existsSync(file)) return new Map();
     try {
-      const saved = JSON.parse(readFileSync(this.file, 'utf8'));
+      const saved = JSON.parse(readFileSync(file, 'utf8'));
       return new Map(saved.map((record) => [record.id, record]));
     } catch (error) {
-      throw new Error(`Unable to read encrypted resume store: ${error.message}`);
+      throw new Error(`Unable to read encrypted ${label} store: ${error.message}`);
     }
   }
 
@@ -138,5 +140,39 @@ export class ResumeStore {
     const deleted = this.records.delete(id);
     if (deleted) this.persist();
     return deleted;
+  }
+
+  sessionSecret() {
+    return this.key;
+  }
+
+  persistUsers() {
+    const temporary = `${this.usersFile}.${process.pid}.tmp`;
+    writeFileSync(temporary, JSON.stringify([...this.users.values()]), { mode: 0o600 });
+    renameSync(temporary, this.usersFile);
+    chmodSync(this.usersFile, 0o600);
+  }
+
+  createUser({ name, email, passwordHash }) {
+    if (this.findUserByEmail(email)) {
+      const error = new Error('An account with this email already exists.');
+      error.code = 'EMAIL_EXISTS';
+      throw error;
+    }
+    const user = { id: randomUUID(), createdAt: new Date().toISOString() };
+    this.users.set(user.id, {
+      ...user,
+      credentials: this.encrypt({ name, email, passwordHash }),
+    });
+    this.persistUsers();
+    return { id: user.id, name, email };
+  }
+
+  findUserByEmail(email) {
+    for (const record of this.users.values()) {
+      const credentials = this.decrypt(record.credentials);
+      if (credentials.email === email) return { id: record.id, ...credentials };
+    }
+    return null;
   }
 }

@@ -1,6 +1,6 @@
 # Go Pro Resumes
 
-A full-stack US resume sample generator with 17 profession profiles, six live templates, fictional career-content controls, encrypted personal-detail storage, and server-rendered US Letter PDFs.
+A full-stack US resume sample generator with a marketing landing page, secure email/password accounts, 17 profession profiles, six live templates, fictional career-content controls, encrypted personal-detail storage, and server-rendered US Letter PDFs.
 
 ## Run locally
 
@@ -20,6 +20,14 @@ npm start
 ```
 
 The Express server serves the built frontend when `dist/` exists.
+
+## Pages and authentication
+
+- `/` — marketing landing page with an interactive template preview
+- `/login` — account creation, login, password visibility, validation, and guest access
+- `/app` — the complete resume generator and studio
+
+Accounts use scrypt password hashing, encrypted user records, signed HttpOnly session cookies, and rate-limited authentication endpoints. Sessions last seven days. The API exposes `/api/auth/signup`, `/api/auth/login`, `/api/auth/logout`, and `/api/auth/me`. Guest access remains available for the complete resume workflow.
 
 ## Deploy to Vercel
 
@@ -48,7 +56,9 @@ Only an approximate age and timeline constraints are sent to the AI provider. Na
 
 ## Privacy and fictional-content safeguards
 
-- Personal details are encrypted at rest with AES-256-GCM.
+- Personal details and user credentials are encrypted at rest with AES-256-GCM.
+- Passwords are hashed with scrypt and are never stored in plaintext.
+- Authentication sessions use signed HttpOnly, SameSite=Lax cookies; Secure is enabled on Vercel.
 - Set `DATA_ENCRYPTION_KEY` to a base64-encoded 32-byte key in production. A local owner-only development key is generated when it is omitted.
 - Records expire after 24 hours and can be deleted immediately from the workspace.
 - Date of birth shapes the fictional timeline but never appears in the preview or PDF.
@@ -60,8 +70,10 @@ For production deployment, use HTTPS, a managed secret for the encryption key, p
 
 ## Application structure
 
-- `src/` — React homepage, responsive studio, live document preview, and six template styles
-- `server/app.js` — validated API, rate limits, security headers, and workflow routes
+- `src/` — React landing page, authentication screens, responsive studio, live preview, and routing
+- `src/auth.jsx` — client session state and logout handling
+- `server/auth.js` — scrypt password hashing and signed session cookies
+- `server/app.js` — validated API, rate limits, security headers, authentication, and workflow routes
 - `server/ai.js` — server-only AI integration with validated JSON output and fallback
 - `server/generator.js` — randomization, timeline generation, schemas, and input validation
 - `server/data/` — 17 profession knowledge bases and accurate US city/state combinations
@@ -77,7 +89,7 @@ npm test
 npm run build
 ```
 
-The automated suite covers validation, all professions, encryption, regeneration, template changes, deletion, PDF dimensions, text bounds, fictional labels, and multi-page output.
+The automated suite covers account creation, login, logout, session persistence, credential encryption, input validation, all professions, regeneration, template changes, deletion, PDF dimensions, text bounds, fictional labels, multi-page output, and Vercel routing.
 
 With the dev server running, browser workflow tests are also available:
 
@@ -86,4 +98,4 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The browser test covers desktop and mobile generation, all six template switches, regeneration, personal-detail preservation, responsive overflow, and PDF download. `npm run test:pdf:visual` renders the downloaded PDF pages into `test-results/` for inspection.
+The browser test covers the landing page, account creation, session reloads, logout, desktop and mobile generation, all six template switches, regeneration, personal-detail preservation, responsive overflow, and PDF download. `npm run test:pdf:visual` renders the downloaded PDF pages into `test-results/` for inspection.
