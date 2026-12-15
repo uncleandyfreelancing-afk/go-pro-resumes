@@ -23,7 +23,7 @@ export default function Home({ form, setForm, onGenerate, loading, errors, onOpe
           <div className="hero-copy">
             <div className="hero-badge"><Sparkles size={14} /><span>AI-POWERED RESUME SAMPLE STUDIO</span><span className="badge-dot" /><span>US EDITION</span></div>
             <h1>Create Your <span>Professional Resume</span> in Seconds.</h1>
-            <p className="hero-description">Turn a few basic details into a polished, realistic fictional resume sample—complete with a unique career story, relevant skills, and professional formatting.</p>
+            <p className="hero-description">Turn your real background into a tailored remote-work resume for the platforms you choose—complete with role-relevant skills and professional formatting.</p>
             <div className="hero-checks">
               <span><Check size={15} />No writing required</span>
               <span><Check size={15} />No sign-up</span>
@@ -32,9 +32,9 @@ export default function Home({ form, setForm, onGenerate, loading, errors, onOpe
             <div className="career-path-card">
               <div className="career-path-icon"><BriefcaseBusiness size={20} /></div>
               <div>
-                <strong>One form. Seventeen career paths.</strong>
-                <p>From software engineering to nursing, finance, design, operations, and more.</p>
-                <div className="profession-chips"><span>Software Engineer</span><span>Registered Nurse</span><span>Data Analyst</span><span>+14 more</span></div>
+                <strong>One form. Eleven remote-work platforms.</strong>
+                <p>Tailored resumes for AI training, annotation, evaluation, research, and more.</p>
+                <div className="profession-chips"><span>Outlier</span><span>Appen</span><span>DataAnnotation</span><span>+8 more</span></div>
               </div>
             </div>
           </div>
@@ -106,12 +106,12 @@ export default function Home({ form, setForm, onGenerate, loading, errors, onOpe
             <h3>Make it yours</h3><p>Switch templates, regenerate for a fresh career path, and download a polished multi-page PDF.</p>
           </article>
         </div>
-        <div className="fiction-notice"><ShieldCheck size={22} /><div><strong>Clear by design.</strong><span>Every generated resume is labeled as a fictional sample. Your contact details are never presented as proof of employment, education, or qualifications.</span></div></div>
+        <div className="fiction-notice"><ShieldCheck size={22} /><div><strong>Clear by design.</strong><span>Your background stays yours. Employment, education, and certifications come only from your input. Platform selection guides wording and never implies platform experience.</span></div></div>
       </section>
 
       <section className="bottom-cta page-shell">
         <div className="cta-orb" aria-hidden="true" />
-        <div><span className="eyebrow">YOUR BLANK PAGE ENDS HERE</span><h2>Ready to meet your next resume?</h2><p>Five fields. Seventeen professions. Endless fictional possibilities.</p></div>
+        <div><span className="eyebrow">YOUR BLANK PAGE ENDS HERE</span><h2>Ready to meet your next resume?</h2><p>Your real background. Eleven platforms. Separate tailored resumes.</p></div>
         <a className="cta-button" href="#generator">Create my sample<ArrowRight size={18} /></a>
       </section>
 

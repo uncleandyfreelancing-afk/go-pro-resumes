@@ -1,9 +1,13 @@
-import { randomInt } from 'node:crypto';
 import { z } from 'zod';
-import { professions } from './data/professions.js';
-import { companyPools, locations, universities } from './data/locations.js';
+import { getPlatform, getRole, PLATFORM_IDS, ROLE_IDS } from './data/platforms.js';
 
 export const TEMPLATES = ['modern', 'corporate', 'minimalist', 'executive', 'technical', 'creative'];
+
+const optionalText = (max) => z.string().trim().max(max).optional().default('');
+const requiredText = (max, message) => z.string().trim().min(2, message).max(max);
+const stringList = (maxItems, maxLength = 400) => z.array(z.string().trim().min(1).max(maxLength)).max(maxItems).default([]);
+const platformSchema = z.enum(PLATFORM_IDS);
+const roleSchema = z.enum(ROLE_IDS);
 
 const skillListSchema = z.array(z.string().trim().min(1, 'Skill names cannot be empty.').max(50, 'Skills must be 50 characters or fewer.')).max(12, 'Add no more than 12 skills per category.').default([]);
 export const userSkillsSchema = z.object({
@@ -11,6 +15,51 @@ export const userSkillsSchema = z.object({
   technical: skillListSchema,
   tools: skillListSchema,
 }).default({ core: [], technical: [], tools: [] });
+
+const experienceSchema = z.object({
+  company: requiredText(100, 'Enter the employer or client name.'),
+  position: requiredText(100, 'Enter the position held.'),
+  startDate: optionalText(30),
+  endDate: optionalText(30),
+  location: optionalText(100),
+  responsibilities: stringList(6),
+  achievements: stringList(4, 300),
+});
+
+const educationSchema = z.object({
+  degree: requiredText(120, 'Enter the degree or qualification.'),
+  university: requiredText(120, 'Enter the school or institution.'),
+  location: optionalText(100),
+  graduationYear: optionalText(20),
+  highlights: stringList(3, 250),
+}).nullable();
+
+const certificationSchema = z.object({
+  name: requiredText(140, 'Enter the certification name.'),
+  issuer: requiredText(120, 'Enter the certification issuer.'),
+  year: optionalText(20),
+});
+
+const projectSchema = z.object({
+  name: requiredText(120, 'Enter the project name.'),
+  description: z.string().trim().min(10, 'Describe the project in at least 10 characters.').max(800),
+  skills: skillListSchema,
+});
+
+export const backgroundSchema = z.object({
+  hasExperience: z.boolean().default(false),
+  experience: z.array(experienceSchema).max(4).default([]),
+  education: educationSchema.default(null),
+  certifications: z.array(certificationSchema).max(4).default([]),
+  projects: z.array(projectSchema).max(3).default([]),
+}).default({ hasExperience: false, experience: [], education: null, certifications: [], projects: [] });
+
+const targetSchema = z.object({
+  platform: platformSchema,
+  role: roleSchema,
+  customRole: optionalText(80),
+  jobDescription: z.string().trim().max(10000).optional().default(''),
+});
 
 export const personalSchema = z.object({
   fullName: z.string().trim().min(2, 'Enter your full name.').max(80, 'Name must be 80 characters or fewer.').regex(/^[\p{L}\p{M} .,'-]+$/u, 'Use letters, spaces, and standard name punctuation only.'),
@@ -32,47 +81,43 @@ export const personalSchema = z.object({
       return false;
     }
   }, 'Enter a valid LinkedIn profile URL, such as https://www.linkedin.com/in/yourname.'),
+  location: optionalText(120),
   skills: userSkillsSchema,
+  platforms: z.array(platformSchema).max(11).default([]),
+  role: roleSchema.default('ai-trainer'),
+  customRole: optionalText(80),
+  jobDescription: z.string().trim().max(10000).optional().default(''),
+  background: backgroundSchema,
+  target: targetSchema.optional(),
 });
 
-const locationSchema = z.object({
-  city: z.string().min(2).max(60),
-  state: z.string().min(2).max(60),
-  stateCode: z.string().length(2),
+export const generationInputSchema = personalSchema.extend({
+  platforms: z.array(platformSchema).min(1, 'Select at least one remote work platform.').max(11),
+  role: roleSchema,
+}).superRefine((value, context) => {
+  if (value.role === 'other' && value.customRole.trim().length < 2) {
+    context.addIssue({ code: 'custom', path: ['customRole'], message: 'Enter the remote role you are targeting.' });
+  }
+  if (value.background.hasExperience && value.background.experience.length === 0) {
+    context.addIssue({ code: 'custom', path: ['background'], message: 'Add at least one work entry or switch to no previous experience.' });
+  }
 });
 
 export const profileSchema = z.object({
   professionId: z.string().min(2).max(80),
   title: z.string().min(2).max(100),
-  summary: z.string().min(80).max(900),
-  location: locationSchema,
-  experience: z.array(z.object({
-    company: z.string().min(2).max(100),
-    position: z.string().min(2).max(100),
-    startDate: z.string().min(4).max(30),
-    endDate: z.string().min(4).max(30),
-    location: z.string().min(3).max(100),
-    responsibilities: z.array(z.string().min(10).max(350)).min(2).max(5),
-    achievement: z.string().min(10).max(350),
-  })).min(2).max(4),
-  education: z.object({
-    degree: z.string().min(2).max(120),
-    university: z.string().min(2).max(120),
-    location: z.string().min(3).max(100),
-    graduationYear: z.number().int().min(1950).max(2035),
-    highlights: z.array(z.string().min(3).max(250)).min(1).max(3),
-  }),
+  summary: z.string().min(50).max(900),
+  location: z.string().nullable(),
+  experience: z.array(experienceSchema).max(4),
+  education: educationSchema,
   skills: z.object({
-    core: z.array(z.string().min(1).max(80)).min(4).max(10),
-    technical: z.array(z.string().min(1).max(80)).min(4).max(10),
-    tools: z.array(z.string().min(1).max(80)).min(4).max(10),
+    core: skillListSchema,
+    technical: skillListSchema,
+    tools: skillListSchema,
   }),
-  certifications: z.array(z.object({
-    name: z.string().min(2).max(140),
-    issuer: z.string().min(2).max(120),
-    year: z.number().int().min(1950).max(2035),
-  })).min(1).max(4),
-  achievements: z.array(z.string().min(10).max(350)).min(2).max(4),
+  certifications: z.array(certificationSchema).max(4),
+  projects: z.array(projectSchema).max(3),
+  achievements: stringList(4, 300),
 });
 
 export function calculateAge(dob) {
@@ -85,121 +130,103 @@ export function calculateAge(dob) {
   return age;
 }
 
-const pick = (items) => items[randomInt(items.length)];
-const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
+const skillDefinitions = [
+  { keyword: 'writing', label: 'Written communication', category: 'core' },
+  { keyword: 'editing', label: 'Editing and proofreading', category: 'core' },
+  { keyword: 'research', label: 'Online research', category: 'core' },
+  { keyword: 'fact-check', label: 'Fact-checking', category: 'core' },
+  { keyword: 'annotation', label: 'Data annotation', category: 'core' },
+  { keyword: 'transcription', label: 'Transcription', category: 'core' },
+  { keyword: 'moderation', label: 'Content moderation', category: 'core' },
+  { keyword: 'project management', label: 'Project management', category: 'core' },
+  { keyword: 'customer', label: 'Customer communication', category: 'core' },
+  { keyword: 'excel', label: 'Microsoft Excel', category: 'technical' },
+  { keyword: 'sql', label: 'SQL', category: 'technical' },
+  { keyword: 'python', label: 'Python', category: 'technical' },
+  { keyword: 'react', label: 'React', category: 'technical' },
+  { keyword: 'figma', label: 'Figma', category: 'tools' },
+  { keyword: 'salesforce', label: 'Salesforce', category: 'tools' },
+];
 
-export function sample(items, count) {
-  const copy = [...items];
-  for (let i = copy.length - 1; i > 0; i -= 1) {
-    const j = randomInt(i + 1);
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy.slice(0, Math.min(count, copy.length));
+function unique(items) {
+  return [...new Set(items.filter(Boolean))];
 }
 
-export function chooseProfession(avoidProfessions = []) {
-  const fresh = professions.filter((item) => !avoidProfessions.includes(item.id));
-  return pick(fresh.length ? fresh : professions);
+function evidenceText(background) {
+  return [
+    ...background.experience.flatMap((job) => [...job.responsibilities, ...job.achievements]),
+    ...background.projects.flatMap((project) => [project.description]),
+    ...(background.education?.highlights || []),
+  ].join(' ').toLowerCase();
 }
 
-export function formatLocation(location) {
-  return `${location.city}, ${location.stateCode}`;
-}
-
-function monthYear(date) {
-  return new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' }).format(date);
-}
-
-function employmentPeriods(count, totalMonths) {
-  const now = new Date();
-  const currentMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
-  const minimum = 6;
-  const total = Math.max(totalMonths, count * minimum);
-  const base = Math.floor(total / count);
-  const periods = [];
-  let startMonthsAgo = total;
-
-  for (let index = count - 1; index >= 0; index -= 1) {
-    const monthsAgo = index === 0 ? 0 : Math.max(0, startMonthsAgo - base - randomInt(Math.min(7, Math.max(1, base))));
-    const start = new Date(currentMonth);
-    start.setUTCMonth(start.getUTCMonth() - startMonthsAgo);
-    const end = new Date(currentMonth);
-    end.setUTCMonth(end.getUTCMonth() - monthsAgo);
-    periods.unshift({
-      startDate: monthYear(start),
-      endDate: index === 0 ? 'Present' : monthYear(end),
-    });
-    startMonthsAgo = monthsAgo;
-  }
-  return periods;
-}
-
-export function generateLocalProfile({ dob, avoidProfessions = [], professionId, location: requestedLocation } = {}) {
-  const profession = professionId ? professions.find((item) => item.id === professionId) : chooseProfession(avoidProfessions);
-  if (!profession) throw new Error('Unknown profession.');
-  const location = requestedLocation || pick(locations);
-  const currentYear = new Date().getUTCFullYear();
-  const birthYear = Number(dob.slice(0, 4));
-  const graduationYear = Math.min(currentYear, birthYear + 22);
-  const yearsExperience = Math.max(1, Math.min(35, currentYear - graduationYear));
-  const count = yearsExperience < 5 ? 2 : yearsExperience < 11 ? randomInt(2, 4) : randomInt(3, 5);
-  const periods = employmentPeriods(count, yearsExperience * 12 + randomInt(7));
-  const companies = sample(companyPools[profession.sector], count);
-  const responsibilityPool = sample(profession.responsibilities, profession.responsibilities.length);
-  const achievementPool = sample(profession.achievements, profession.achievements.length);
-  const currentLevel = yearsExperience >= 12 ? 2 : yearsExperience >= 4 ? 1 : 0;
-
-  const experience = periods.map((period, index) => {
-    const level = Math.max(0, currentLevel - (index > 1 ? 1 : 0));
-    const jobLocation = index === 0 || randomInt(3) > 0 ? location : pick(locations);
-    const responsibilities = [0, 1, 2].map((offset) => responsibilityPool[(index * 3 + offset) % responsibilityPool.length]);
-    return {
-      company: companies[index] || `${pick(companyPools[profession.sector])}`,
-      position: profession.titles[level],
-      ...period,
-      location: formatLocation(jobLocation),
-      responsibilities,
-      achievement: achievementPool[index % achievementPool.length],
-    };
-  });
-
-  const university = pick(universities);
+export function getEvidenceSkills(personal, target = personal.target) {
+  target = target || { platform: 'other', role: 'ai-trainer', customRole: '', jobDescription: '' };
+  const background = personal.background || { hasExperience: false, experience: [], education: null, certifications: [], projects: [] };
+  const userSkills = { core: [], technical: [], tools: [], ...personal.skills };
+  const platform = getPlatform(target.platform);
+  const role = getRole(target.role, target.customRole);
+  const focus = [...role.focus, ...platform.focus, target.jobDescription].join(' ').toLowerCase();
+  const evidence = evidenceText(background);
   const skills = {
-    core: sample(profession.core, 6),
-    technical: sample(profession.technical, 6),
-    tools: sample(profession.tools, 6),
+    core: [...userSkills.core],
+    technical: [...userSkills.technical, ...background.projects.flatMap((project) => project.skills)],
+    tools: [...userSkills.tools],
   };
-  const experiencePhrase = yearsExperience <= 1 ? 'an early-career foundation' : `${yearsExperience}+ years of experience`;
-  const closing = pick([
-    'Known for bringing structure, curiosity, and follow-through to every challenge.',
-    'Comfortable turning ambitious goals into practical, measurable outcomes.',
-    'Values thoughtful collaboration, clear communication, and continuous improvement.',
-    'Brings a steady, solutions-oriented approach to fast-moving teams.',
-  ]);
-  const summary = `${capitalize(pick(profession.strengths))} with ${experiencePhrase} ${pick(profession.focus)}. Combines ${skills.core[0].toLowerCase()}, ${skills.core[1].toLowerCase()}, and ${skills.technical[0].toLowerCase()} to deliver meaningful results. ${closing}`;
-  const earliestCredentialYear = Math.min(currentYear, graduationYear);
+
+  for (const definition of skillDefinitions) {
+    if (evidence.includes(definition.keyword)) skills[definition.category].push(definition.label);
+  }
+  for (const category of Object.keys(skills)) {
+    skills[category] = unique(skills[category])
+      .sort((a, b) => Number(focus.includes(b.toLowerCase())) - Number(focus.includes(a.toLowerCase())))
+      .slice(0, 8);
+  }
+  return skills;
+}
+
+function listSkills(skills) {
+  const values = unique([...skills.core, ...skills.technical, ...skills.tools]);
+  if (!values.length) return '';
+  if (values.length === 1) return values[0];
+  return `${values.slice(0, 3).join(', ')}${values.length > 3 ? `, and ${values[3]}` : ''}`;
+}
+
+export function generateLocalProfile({ personal, target = personal.target }) {
+  target = target || { platform: 'other', role: 'ai-trainer', customRole: '', jobDescription: '' };
+  const platform = getPlatform(target.platform);
+  const role = getRole(target.role, target.customRole);
+  const background = personal.background || { hasExperience: false, experience: [], education: null, certifications: [], projects: [] };
+  const skills = getEvidenceSkills(personal, target);
+  const skillPhrase = listSkills(skills);
+  const focus = target.jobDescription
+    ? [...role.focus, ...platform.focus].find((item) => target.jobDescription.toLowerCase().includes(item.toLowerCase())) || 'the stated role requirements'
+    : role.focus[0] || platform.focus[0];
+  const latest = background.hasExperience ? background.experience[0] : null;
+  const education = background.education;
+  let summary;
+
+  if (latest) {
+    summary = `${role.label} candidate with experience as ${latest.position} at ${latest.company}${skillPhrase ? ` and a background in ${skillPhrase}` : ''}. Seeking to apply that experience to ${focus} work through ${platform.label}.`;
+  } else {
+    const foundation = [
+      education ? education.degree : '',
+      skillPhrase ? `transferable skills in ${skillPhrase}` : '',
+      background.projects.length ? `hands-on project experience in ${background.projects[0].name}` : '',
+    ].filter(Boolean).join(' and ');
+    summary = `Entry-level ${role.label}${foundation ? ` with ${foundation}` : ''}. Seeking to contribute to ${focus} work through ${platform.label}.`;
+  }
 
   return profileSchema.parse({
-    professionId: profession.id,
-    title: profession.title,
+    professionId: target.role,
+    title: role.label,
     summary,
-    location,
-    experience,
-    education: {
-      degree: pick(profession.degrees),
-      university: university.name,
-      location: `${university.city}, ${university.state}`,
-      graduationYear,
-      highlights: [
-        `Relevant coursework: ${sample(profession.technical, 3).join(', ')}`,
-        pick(['Dean’s List recognition', 'Senior capstone project with community partner', 'Academic scholarship recipient', 'Student organization leadership']),
-      ],
-    },
+    location: personal.location || null,
+    experience: background.hasExperience ? background.experience : [],
+    education,
     skills,
-    certifications: sample(profession.certifications, 2).map((certification) => ({
-      ...certification,
-      year: earliestCredentialYear + randomInt(Math.max(1, currentYear - earliestCredentialYear + 1)),
-    })),
-    achievements: sample(profession.achievements, 3),
+    certifications: background.certifications,
+    projects: background.projects,
+    achievements: background.hasExperience ? background.experience.flatMap((job) => job.achievements).slice(0, 4) : [],
   });
 }

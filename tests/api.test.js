@@ -6,17 +6,11 @@ import path from 'node:path';
 import request from 'supertest';
 import { createApp } from '../server/app.js';
 import { ResumeStore } from '../server/store.js';
+import { validPersonal } from './fixtures.js';
 
 delete process.env.ANTHROPIC_API_KEY;
 
-const personal = {
-  fullName: 'Jordan Taylor',
-  dob: '1990-06-15',
-  phone: '(555) 010-0199',
-  email: 'jordan@example.com',
-  linkedin: 'https://www.linkedin.com/in/jordan-sample',
-  skills: { core: ['Leadership'], technical: ['SQL'], tools: ['Figma'] },
-};
+const personal = { ...validPersonal, platforms: ['outlier', 'appen'] };
 
 function setup() {
   const directory = mkdtempSync(path.join(tmpdir(), 'go-pro-test-'));
@@ -30,61 +24,55 @@ function binaryParser(response, callback) {
   response.on('end', () => callback(null, Buffer.concat(chunks)));
 }
 
-test('complete generate, regenerate, template, PDF, and delete workflow', async () => {
+test('multi-platform generation, regeneration, template, PDF, and delete workflow', async () => {
   const { app, directory } = setup();
   const created = await request(app).post('/api/resumes').send(personal).expect(201);
-  const original = created.body.resume;
-  assert.ok(original.id);
-  assert.equal(original.fictional, true);
-  assert.equal(original.personal.fullName, personal.fullName);
-  assert.ok(original.profile.experience.length >= 2);
+  assert.equal(created.body.resumes.length, 2);
+  const [outlier, appen] = created.body.resumes;
+  assert.equal(outlier.personal.target.platform, 'outlier');
+  assert.equal(appen.personal.target.platform, 'appen');
+  assert.notEqual(outlier.profile.summary, appen.profile.summary);
+  assert.equal(outlier.draft, true);
+  assert.equal(outlier.fictional, false);
+  assert.equal(outlier.profile.experience.length, 0);
 
   const storedText = readFileSync(path.join(directory, 'resumes.json'), 'utf8');
   assert.doesNotMatch(storedText, /Jordan Taylor/);
   assert.doesNotMatch(storedText, /jordan@example\.com/);
-  assert.doesNotMatch(storedText, /555.*010.*0199/);
 
-  const regenerated = await request(app).post(`/api/resumes/${original.id}/regenerate`).expect(200);
-  assert.notEqual(regenerated.body.resume.profile.professionId, original.profile.professionId);
-  assert.deepEqual(regenerated.body.resume.personal, original.personal);
+  const regenerated = await request(app).post(`/api/resumes/${outlier.id}/regenerate`).expect(200);
+  assert.equal(regenerated.body.resume.personal.target.platform, 'outlier');
+  assert.equal(regenerated.body.resume.profile.professionId, 'ai-response-evaluator');
+  assert.deepEqual(regenerated.body.resume.personal, outlier.personal);
 
-  await request(app).patch(`/api/resumes/${original.id}/template`).send({ template: 'technical' }).expect(200, { template: 'technical' });
-  await request(app).patch(`/api/resumes/${original.id}/template`).send({ template: 'unknown' }).expect(400);
+  await request(app).patch(`/api/resumes/${outlier.id}/template`).send({ template: 'technical' }).expect(200, { template: 'technical' });
+  await request(app).patch(`/api/resumes/${outlier.id}/template`).send({ template: 'unknown' }).expect(400);
 
   const pdf = await request(app)
-    .post(`/api/resumes/${original.id}/pdf`)
-    .send({ template: 'creative' })
+    .post(`/api/resumes/${outlier.id}/pdf`)
+    .send({ template: 'creative', resume: regenerated.body.resume })
     .buffer(true)
     .parse(binaryParser)
     .expect(200)
     .expect('Content-Type', /application\/pdf/);
   assert.equal(pdf.body.subarray(0, 5).toString(), '%PDF-');
-  assert.ok(pdf.body.length > 5000);
+  assert.match(pdf.headers['content-disposition'], /outlier/);
 
-  await request(app).delete(`/api/resumes/${original.id}`).expect(204);
-  await request(app).post(`/api/resumes/${original.id}/regenerate`).expect(404);
+  await request(app).delete(`/api/resumes/${outlier.id}`).expect(204);
+  await request(app).post(`/api/resumes/${outlier.id}/regenerate`).expect(404);
 });
 
-test('API returns field-level errors and does not create invalid records', async () => {
-  const { app, store } = setup();
-  const response = await request(app).post('/api/resumes').send({ ...personal, email: 'bad', phone: '12', linkedin: 'https://example.com/in/test' }).expect(400);
-  assert.ok(response.body.fields.email);
-  assert.ok(response.body.fields.phone);
-  assert.ok(response.body.fields.linkedin);
-  assert.equal(store.records.size, 0);
-});
-
-test('serverless fallback preserves regeneration and PDF export after storage loss', async () => {
+test('serverless fallback preserves target, background, and PDF export after storage loss', async () => {
   const { app } = setup();
-  const created = await request(app).post('/api/resumes').send(personal).expect(201);
+  const created = await request(app).post('/api/resumes').send({ ...personal, platforms: ['outlier'] }).expect(201);
   const original = created.body.resume;
   await request(app).delete(`/api/resumes/${original.id}`).expect(204);
 
   const regenerated = await request(app)
     .post(`/api/resumes/${original.id}/regenerate`)
-    .send({ personal: original.personal, currentProfession: original.profile.professionId, template: 'executive' })
+    .send({ personal: original.personal, template: 'executive' })
     .expect(200);
-  assert.notEqual(regenerated.body.resume.profile.professionId, original.profile.professionId);
+  assert.equal(regenerated.body.resume.personal.target.platform, 'outlier');
   assert.deepEqual(regenerated.body.resume.personal, original.personal);
   assert.equal(regenerated.body.resume.template, 'executive');
 
@@ -99,11 +87,45 @@ test('serverless fallback preserves regeneration and PDF export after storage lo
   assert.equal(pdf.body.subarray(0, 5).toString(), '%PDF-');
 });
 
-test('health endpoint reports capabilities without exposing secrets', async () => {
+test('legacy saved resumes regenerate with their supplied background preserved', async () => {
+  const { app, store } = setup();
+  const legacyPersonal = {
+    fullName: 'Jordan Taylor', dob: '1990-06-15', phone: '+1 (555) 010-0199', email: 'jordan@example.com', linkedin: '',
+    skills: { core: ['Writing'], technical: ['Excel'], tools: [] },
+  };
+  const legacyProfile = {
+    professionId: 'software-engineer', title: 'Software Engineer', summary: 'Legacy saved resume summary for compatibility testing.',
+    location: { city: 'Austin', state: 'Texas', stateCode: 'TX' },
+    experience: [{ company: 'Provided Employer', position: 'Content Reviewer', startDate: 'Jan 2023', endDate: 'Present', location: 'Remote', responsibilities: ['Reviewed content for accuracy'], achievement: 'Maintained consistent quality' }],
+    education: { degree: 'B.A. in English', university: 'Example State University', location: 'Austin, TX', graduationYear: 2020, highlights: [] },
+    skills: { core: ['Writing'], technical: ['Excel'], tools: [] },
+    certifications: [{ name: 'Provided Certificate', issuer: 'Provided Issuer', year: 2022 }],
+    achievements: ['Maintained consistent quality'],
+  };
+  const saved = await store.create({ personal: legacyPersonal, profile: legacyProfile, generationMode: 'builtin' });
+  const regenerated = await request(app).post(`/api/resumes/${saved.id}/regenerate`).expect(200);
+  assert.equal(regenerated.body.resume.profile.experience[0].company, 'Provided Employer');
+  assert.deepEqual(regenerated.body.resume.profile.experience[0].achievements, ['Maintained consistent quality']);
+  assert.equal(regenerated.body.resume.profile.education.graduationYear, '2020');
+  assert.equal(regenerated.body.resume.profile.certifications[0].year, '2022');
+});
+
+test('API returns field-level errors and does not create invalid records', async () => {
+  const { app, store } = setup();
+  const response = await request(app).post('/api/resumes').send({ ...personal, platforms: [], email: 'bad', phone: '12', linkedin: 'https://example.com/in/test' }).expect(400);
+  assert.ok(response.body.fields.email);
+  assert.ok(response.body.fields.phone);
+  assert.ok(response.body.fields.linkedin);
+  assert.ok(response.body.fields.platforms);
+  assert.equal(store.records.size, 0);
+});
+
+test('health endpoint reports platform capabilities without exposing secrets', async () => {
   const { app } = setup();
   const response = await request(app).get('/api/health').expect(200);
   assert.equal(response.body.status, 'ok');
-  assert.equal(response.body.professions, 17);
+  assert.equal(response.body.platforms, 11);
+  assert.equal(response.body.roles, 11);
   assert.equal(response.body.templates.length, 6);
   assert.equal(Object.hasOwn(response.body, 'apiKey'), false);
 });

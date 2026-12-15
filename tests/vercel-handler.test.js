@@ -4,19 +4,14 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import request from 'supertest';
+import { validPersonal } from './fixtures.js';
 
 process.env.RESUME_DATA_DIR = mkdtempSync(path.join(tmpdir(), 'go-pro-vercel-test-'));
 delete process.env.BLOB_READ_WRITE_TOKEN;
 delete process.env.ANTHROPIC_API_KEY;
 const { default: handler } = await import('../api/index.js');
 
-const personal = {
-  fullName: 'Jordan Taylor',
-  dob: '1990-06-15',
-  phone: '(555) 010-0199',
-  email: 'jordan@example.com',
-  linkedin: '',
-};
+const personal = validPersonal;
 
 test('Vercel rewrite handler preserves health and nested resume routes', async () => {
   await request(handler).get('/api/index?path=health').expect(200);
@@ -31,7 +26,8 @@ test('Vercel rewrite handler preserves health and nested resume routes', async (
     .post(`/api/index?path=resumes/${resume.id}/regenerate`)
     .send({ personal: resume.personal, currentProfession: resume.profile.professionId, template: 'corporate' })
     .expect(200);
-  assert.notEqual(regenerated.body.resume.profile.professionId, resume.profile.professionId);
+  assert.equal(regenerated.body.resume.profile.professionId, resume.profile.professionId);
+  assert.equal(regenerated.body.resume.personal.target.platform, 'outlier');
 
   await request(handler)
     .patch(`/api/index?path=resumes/${resume.id}/template`)

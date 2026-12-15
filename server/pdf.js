@@ -1,4 +1,5 @@
 import PDFDocument from 'pdfkit';
+import { getPlatform, getRole } from './data/platforms.js';
 
 export const templateNames = {
   modern: 'Modern Professional',
@@ -33,10 +34,10 @@ export function createResumePdf({ personal, profile, template = 'modern' }) {
       bufferPages: true,
       autoFirstPage: true,
       info: {
-        Title: `${personal.fullName} — Fictional Resume Sample`,
+        Title: `${personal.fullName} — ${personal.target ? getRole(personal.target.role, personal.target.customRole).label : 'Remote Work'} Resume Draft`,
         Author: 'Go Pro Resumes',
-        Subject: 'Fictional and unverified AI-generated resume sample',
-        Keywords: 'fictional sample, unverified, resume, design testing',
+        Subject: 'Platform-tailored resume draft using user-provided background',
+        Keywords: 'remote work, platform-tailored resume, user-provided background',
         Creator: 'Go Pro Resumes',
       },
     });
@@ -49,15 +50,18 @@ export function createResumePdf({ personal, profile, template = 'modern' }) {
     const contact = [personal.phone, personal.email, linkedin].filter(Boolean).join('  •  ');
     const userSkills = { core: [], technical: [], tools: [], ...personal.skills };
     const hasUserSkills = Object.values(userSkills).some((list) => list.length > 0);
+    const projects = profile.projects || [];
+    const target = personal.target;
+    const platform = target ? getPlatform(target.platform) : null;
+    const role = target ? getRole(target.role, target.customRole) : null;
+    const locationLabel = typeof profile.location === 'string' ? profile.location : profile.location ? `${profile.location.city}, ${profile.location.state}` : '';
 
     function sampleNotice(continuation = false) {
       doc.roundedRect(MARGIN, 25, CONTENT_WIDTH, 22, 4).fill('#fff3d6');
       doc.fillColor('#775414').font('Helvetica-Bold').fontSize(7.4).text(
         continuation
-          ? 'FICTIONAL SAMPLE — GENERATED CAREER DETAILS ARE NOT VERIFIED.'
-          : hasUserSkills
-            ? 'FICTIONAL SAMPLE — Generated details are unverified; user-provided skills are labeled.'
-            : 'FICTIONAL SAMPLE — Career history, education, skills & credentials are generated examples.',
+          ? 'TAILORED DRAFT — REVIEW GENERATED WORDING BEFORE USE.'
+          : 'TAILORED DRAFT — Platform targeting is not employment history; review before use.',
         MARGIN + 9,
         32,
         { width: CONTENT_WIDTH - 18, align: 'center', lineBreak: false },
@@ -69,7 +73,7 @@ export function createResumePdf({ personal, profile, template = 'modern' }) {
       doc.addPage({ size: 'LETTER', margin: 0 });
       sampleNotice(true);
       doc.fillColor(style.ink).font(style.name).fontSize(13).text(personal.fullName, MARGIN, doc.y, { width: CONTENT_WIDTH });
-      doc.fillColor(style.muted).font(style.body).fontSize(8).text(`${profile.title}  •  Fictional resume sample`, MARGIN, doc.y + 2, { width: CONTENT_WIDTH });
+      doc.fillColor(style.muted).font(style.body).fontSize(8).text(`${profile.title}  •  Platform-tailored resume draft`, MARGIN, doc.y + 2, { width: CONTENT_WIDTH });
       doc.moveTo(MARGIN, doc.y + 7).lineTo(PAGE_WIDTH - MARGIN, doc.y + 7).lineWidth(0.7).strokeColor(style.accent).stroke();
       doc.y += 20;
     }
@@ -126,11 +130,12 @@ export function createResumePdf({ personal, profile, template = 'modern' }) {
       ensureSpace(titleHeight + 62);
       const y = doc.y;
       doc.fillColor(style.ink).font('Helvetica-Bold').fontSize(10.6).text(job.position, MARGIN, y, { width: CONTENT_WIDTH - 120 });
-      doc.fillColor(style.muted).font('Helvetica').fontSize(8.6).text(`${job.startDate} — ${job.endDate}`, PAGE_WIDTH - MARGIN - 116, y + 1, { width: 116, align: 'right' });
+      const period = [job.startDate, job.endDate].filter(Boolean).join(' — ');
+      if (period) doc.fillColor(style.muted).font('Helvetica').fontSize(8.6).text(period, PAGE_WIDTH - MARGIN - 116, y + 1, { width: 116, align: 'right' });
       doc.y = y + Math.max(titleHeight, 13) + 1;
       doc.fillColor(style.accent).font('Helvetica-Bold').fontSize(9.5).text(job.company, MARGIN, doc.y, { width: CONTENT_WIDTH - 120 });
       const companyBottom = doc.y;
-      doc.fillColor(style.muted).font('Helvetica').fontSize(8.4).text(job.location, PAGE_WIDTH - MARGIN - 116, companyBottom - 11, { width: 116, align: 'right' });
+      if (job.location) doc.fillColor(style.muted).font('Helvetica').fontSize(8.4).text(job.location, PAGE_WIDTH - MARGIN - 116, companyBottom - 11, { width: 116, align: 'right' });
       doc.y = companyBottom + 4;
     }
 
@@ -157,37 +162,64 @@ export function createResumePdf({ personal, profile, template = 'modern' }) {
     doc.fillColor(style.ink).font(style.name).fontSize(template === 'executive' ? 28 : 26).text(personal.fullName, identityX, doc.y, { width: identityWidth, lineGap: 0 });
     doc.y += 3;
     doc.fillColor(style.accent).font(template === 'executive' ? 'Times-Bold' : 'Helvetica-Bold').fontSize(12).text(profile.title, identityX, doc.y, { width: identityWidth, characterSpacing: template === 'corporate' ? 0.5 : 0 });
-    doc.y += 4;
+    doc.y += 3;
+    if (target) {
+      doc.fillColor(style.muted).font('Helvetica-Bold').fontSize(8.6).text(`Target opportunity: ${platform.label}  •  ${role.label}`, identityX, doc.y, { width: identityWidth });
+      doc.y += 2;
+    }
     doc.fillColor(style.muted).font(style.body).fontSize(8.8).text(contact, identityX, doc.y, { width: identityWidth, lineGap: 2 });
     doc.y += 1;
-    doc.fillColor(style.muted).font(style.body).fontSize(8.8).text(`Sample location: ${profile.location.city}, ${profile.location.state}`, identityX, doc.y, { width: identityWidth });
-    doc.y += 5;
+    if (locationLabel) {
+      doc.fillColor(style.muted).font(style.body).fontSize(8.8).text(`Location: ${locationLabel}`, identityX, doc.y, { width: identityWidth });
+      doc.y += 1;
+    }
+    doc.y += 4;
     doc.moveTo(MARGIN, doc.y).lineTo(PAGE_WIDTH - MARGIN, doc.y).lineWidth(template === 'minimalist' ? 0.5 : 1).strokeColor(style.accent).stroke();
 
     section('Professional Summary');
     paragraph(profile.summary, { color: '#3d4552', lineGap: template === 'executive' ? 2.8 : 2.4 });
 
-    section('Career Highlights');
-    profile.achievements.forEach((item) => bullet(item));
+    if (profile.achievements.length) {
+      section('Career Highlights');
+      profile.achievements.forEach((item) => bullet(item));
+    }
 
-    section('Professional Experience');
-    profile.experience.forEach((job, index) => {
-      roleHeader(job);
-      job.responsibilities.forEach((item) => bullet(item));
-      bullet(job.achievement, { achievement: true });
-      if (index < profile.experience.length - 1) doc.y += 7;
-    });
+    if (profile.experience.length) {
+      section('Professional Experience');
+      profile.experience.forEach((job, index) => {
+        roleHeader(job);
+        job.responsibilities.forEach((item) => bullet(item));
+        const jobAchievements = job.achievements || (job.achievement ? [job.achievement] : []);
+        jobAchievements.forEach((item) => bullet(item, { achievement: true }));
+        if (index < profile.experience.length - 1) doc.y += 7;
+      });
+    }
 
-    section('Education');
-    doc.font('Helvetica-Bold').fontSize(10.2);
-    const degreeHeight = doc.heightOfString(profile.education.degree, { width: CONTENT_WIDTH - 90 });
-    ensureSpace(degreeHeight + 58);
-    const educationY = doc.y;
-    doc.fillColor(style.ink).text(profile.education.degree, MARGIN, doc.y, { width: CONTENT_WIDTH - 90 });
-    doc.fillColor(style.muted).font('Helvetica').fontSize(8.7).text(String(profile.education.graduationYear), PAGE_WIDTH - MARGIN - 80, educationY + 1, { width: 80, align: 'right' });
-    doc.y = educationY + Math.max(degreeHeight, 13) + 1;
-    paragraph(`${profile.education.university}  •  ${profile.education.location}`, { size: style.size, color: style.accent, font: 'Helvetica-Bold', gapAfter: 3 });
-    profile.education.highlights.forEach((item) => bullet(item));
+    if (profile.education) {
+      section('Education');
+      doc.font('Helvetica-Bold').fontSize(10.2);
+      const degreeHeight = doc.heightOfString(profile.education.degree, { width: CONTENT_WIDTH - 90 });
+      ensureSpace(degreeHeight + 58);
+      const educationY = doc.y;
+      doc.fillColor(style.ink).text(profile.education.degree, MARGIN, doc.y, { width: CONTENT_WIDTH - 90 });
+      if (profile.education.graduationYear) doc.fillColor(style.muted).font('Helvetica').fontSize(8.7).text(String(profile.education.graduationYear), PAGE_WIDTH - MARGIN - 80, educationY + 1, { width: 80, align: 'right' });
+      doc.y = educationY + Math.max(degreeHeight, 13) + 1;
+      paragraph(`${profile.education.university}${profile.education.location ? `  •  ${profile.education.location}` : ''}`, { size: style.size, color: style.accent, font: 'Helvetica-Bold', gapAfter: 3 });
+      profile.education.highlights.forEach((item) => bullet(item));
+    }
+
+    if (projects.length) {
+      section('Projects');
+      projects.forEach((project) => {
+        doc.font('Helvetica-Bold').fontSize(10);
+        const height = doc.heightOfString(project.name, { width: CONTENT_WIDTH });
+        ensureSpace(height + 45);
+        doc.fillColor(style.ink).text(project.name, MARGIN, doc.y, { width: CONTENT_WIDTH });
+        doc.y += 2;
+        paragraph(project.description, { size: style.size, color: '#414957', gapAfter: 3 });
+        if (project.skills.length) paragraph(`Skills: ${project.skills.join('  •  ')}`, { size: 8.6, color: style.muted, gapAfter: 7 });
+      });
+    }
 
     if (hasUserSkills) {
       section('User-Provided Skills');
@@ -196,29 +228,33 @@ export function createResumePdf({ personal, profile, template = 'modern' }) {
       if (userSkills.tools.length) skillRow('Tools', userSkills.tools);
     }
 
-    section('Skills & Technical Expertise');
-    skillRow('Core skills', profile.skills.core);
-    skillRow('Technical', profile.skills.technical);
-    skillRow('Tools', profile.skills.tools);
+    if (Object.values(profile.skills).some((list) => list.length)) {
+      section('Role-Relevant Competencies');
+      if (profile.skills.core.length) skillRow('Core skills', profile.skills.core);
+      if (profile.skills.technical.length) skillRow('Technical', profile.skills.technical);
+      if (profile.skills.tools.length) skillRow('Tools', profile.skills.tools);
+    }
 
-    section('Certifications');
-    profile.certifications.forEach((certification) => {
-      doc.font('Helvetica-Bold').fontSize(9.6);
-      const height = doc.heightOfString(certification.name, { width: CONTENT_WIDTH - 60 });
-      ensureSpace(height + 25);
-      const y = doc.y;
-      doc.fillColor(style.ink).text(certification.name, MARGIN, y, { width: CONTENT_WIDTH - 60 });
-      doc.fillColor(style.muted).font('Helvetica').fontSize(8.5).text(String(certification.year), PAGE_WIDTH - MARGIN - 50, y, { width: 50, align: 'right' });
-      doc.y = y + height + 1;
-      paragraph(certification.issuer, { size: 8.6, color: style.muted, gapAfter: 6 });
-    });
+    if (profile.certifications.length) {
+      section('Certifications');
+      profile.certifications.forEach((certification) => {
+        doc.font('Helvetica-Bold').fontSize(9.6);
+        const height = doc.heightOfString(certification.name, { width: CONTENT_WIDTH - 60 });
+        ensureSpace(height + 25);
+        const y = doc.y;
+        doc.fillColor(style.ink).text(certification.name, MARGIN, y, { width: CONTENT_WIDTH - 60 });
+        if (certification.year) doc.fillColor(style.muted).font('Helvetica').fontSize(8.5).text(String(certification.year), PAGE_WIDTH - MARGIN - 50, y, { width: 50, align: 'right' });
+        doc.y = y + height + 1;
+        paragraph(certification.issuer, { size: 8.6, color: style.muted, gapAfter: 6 });
+      });
+    }
 
     const range = doc.bufferedPageRange();
     for (let index = range.start; index < range.start + range.count; index += 1) {
       doc.switchToPage(index);
       doc.moveTo(MARGIN, 750).lineTo(PAGE_WIDTH - MARGIN, 750).lineWidth(0.45).strokeColor('#d9dce3').stroke();
       doc.fillColor('#737986').font('Helvetica').fontSize(7.2).text(
-        'Fictional sample. User-provided details are labeled; all other career content is generated and unverified.',
+        'Tailored draft. User-provided background only; platform targeting does not imply employment or qualifications.',
         MARGIN,
         758,
         { width: CONTENT_WIDTH - 70, lineBreak: false },

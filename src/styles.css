@@ -120,6 +120,46 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 .skill-chip button { width: 15px; height: 15px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: rgba(91, 84, 232, .09); color: #7770c4; }
 .skill-chip button:hover { background: var(--indigo); color: white; }
 .skills-optional-note { color: #8a90a0; font-size: 8.5px; line-height: 1.5; margin: 4px 0 15px; }
+.application-panel, .background-panel { margin-top: 18px; }
+.platform-fieldset { margin: 0 0 18px; padding: 0; border: 0; }
+.platform-fieldset legend { color: #3d4558; font-size: 11px; font-weight: 750; }
+.platform-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 8px; }
+.platform-option { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 8px; border: 1px solid #e1e3eb; border-radius: 7px; background: #fbfcfe; color: #626b7e; font-size: 9px; font-weight: 650; cursor: pointer; }
+.platform-option input { position: absolute; opacity: 0; pointer-events: none; }
+.platform-option.selected { border-color: #aaa4ef; background: #f2f0ff; color: var(--indigo); }
+.platform-check { width: 14px; height: 14px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #d4d7e1; border-radius: 4px; background: white; }
+.platform-option.selected .platform-check { border-color: var(--indigo); background: var(--indigo); color: white; }
+.platform-warning { display: flex; align-items: flex-start; gap: 5px; margin: 9px 0 0; color: #9a6d2d; font-size: 8px; line-height: 1.5; }
+.platform-warning svg { flex-shrink: 0; }
+.multi-platform-note { margin: 9px 0 0; padding: 8px 10px; border-radius: 7px; background: #eef8f2; color: #4f8667; font-size: 8.5px; line-height: 1.5; }
+.application-panel .form-field { margin-bottom: 15px; }
+.application-panel .form-field select, .application-panel .form-field > input, .application-panel .form-field textarea { width: 100%; border: 1px solid #dfe2ea; border-radius: 8px; background: #fbfcfe; color: #293146; font-size: 10.5px; }
+.application-panel .form-field select, .application-panel .form-field > input { height: 41px; padding: 0 11px; }
+.application-panel .form-field textarea { min-height: 105px; padding: 10px 11px; line-height: 1.5; resize: vertical; }
+.application-panel .form-field select:focus, .application-panel .form-field > input:focus, .application-panel .form-field textarea:focus { outline: none; border-color: #8d87ee; box-shadow: 0 0 0 3px rgba(91, 84, 232, .09); background: white; }
+.job-description-note { color: #9299a8; font-size: 8px; line-height: 1.5; margin: 6px 0 0; }
+.background-section { margin-top: 18px; padding-top: 16px; border-top: 1px solid #e8e9ef; }
+.background-section-heading { display: flex; align-items: center; gap: 7px; margin-bottom: 11px; }
+.background-section-heading svg { color: var(--indigo); }
+.background-section-heading h3 { color: #3d4558; font-size: 11px; margin: 0; }
+.background-section-heading span { margin-left: auto; color: #9a9faf; font-size: 7px; font-weight: 800; letter-spacing: .7px; }
+.experience-toggle { display: flex; align-items: center; gap: 7px; color: #596276; font-size: 10px; font-weight: 650; }
+.experience-toggle input { accent-color: var(--indigo); }
+.background-empty-note { margin: 10px 0 0; padding: 10px; border-radius: 8px; background: #f6f5ff; color: #7c769e; font-size: 8.5px; line-height: 1.55; }
+.background-entry { margin: 10px 0; padding: 11px; border: 1px solid #e2e4eb; border-radius: 9px; background: #fbfcfe; }
+.background-entry-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.background-entry-header strong { color: #596176; font-size: 9.5px; }
+.background-entry-header button { width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 6px; background: transparent; color: #9aa1b0; }
+.background-entry-header button:hover { background: #fff0f2; color: #bd3f51; }
+.background-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.background-field.wide { grid-column: 1 / -1; }
+.background-field > span { display: block; color: #7c8495; font-size: 8px; font-weight: 650; margin-bottom: 5px; }
+.background-field input, .background-field textarea { width: 100%; border: 1px solid #e0e3ea; border-radius: 7px; background: white; color: #293146; font-size: 9.5px; }
+.background-field input { height: 35px; padding: 0 9px; }
+.background-field textarea { padding: 8px 9px; line-height: 1.45; resize: vertical; }
+.background-field input:focus, .background-field textarea:focus { outline: none; border-color: #8d87ee; box-shadow: 0 0 0 2px rgba(91, 84, 232, .08); }
+.add-entry-button { width: 100%; height: 35px; display: inline-flex; align-items: center; justify-content: center; gap: 5px; border: 1px dashed #c8c3ef; border-radius: 8px; background: #f8f7ff; color: var(--indigo); font-size: 9px; font-weight: 750; }
+.add-entry-button:hover:not(:disabled) { background: #efedff; }
 .dob-note { color: #8a90a0; font-size: 9.5px; line-height: 1.5; margin: 13px 0 16px; }
 .form-error-banner { padding: 10px 12px; color: #a93848; background: #fff0f2; border: 1px solid #f5d6db; border-radius: 8px; font-size: 11px; margin-bottom: 13px; }
 .generate-button { width: 100%; height: 50px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 11px; background: linear-gradient(135deg, #665ff0, #5149dc); color: white; font-size: 12.5px; font-weight: 800; box-shadow: 0 10px 24px rgba(91, 84, 232, .25); transition: transform .2s, box-shadow .2s; }
@@ -231,6 +271,11 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 .resume-name-row h1 { font-family: Arial, Helvetica, sans-serif; font-size: 31px; line-height: 1.12; letter-spacing: -.8px; margin: 0; color: var(--resume-ink); }
 .resume-sample-tag { padding: 3px 5px; border: 1px solid #d8d9df; border-radius: 3px; color: #8a8e98; font-size: 6.5px; font-weight: 700; letter-spacing: 1px; }
 .resume-profession { color: var(--resume-accent); font-size: 14px; font-weight: 700; margin: 7px 0 12px; letter-spacing: .1px; }
+.resume-target { color: var(--resume-muted); font-size: 9px; font-weight: 700; margin: -5px 0 11px; }
+.resume-projects .resume-project { margin-bottom: 12px; }
+.resume-project h3 { color: var(--resume-ink); font-size: 11px; margin: 0 0 4px; }
+.resume-project p { color: #414a59; font-size: 10.5px; line-height: 1.46; margin: 0 0 4px; }
+.resume-project span { color: var(--resume-muted); font-size: 9px; }
 .resume-contact { display: flex; flex-wrap: wrap; gap: 7px 14px; color: var(--resume-muted); font-size: 9px; line-height: 1.35; }
 .resume-contact > span { display: inline-flex; align-items: center; gap: 4px; }
 .resume-contact svg { flex-shrink: 0; }
@@ -319,6 +364,14 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 .personal-contact span { display: flex; align-items: center; gap: 7px; min-width: 0; color: #737b8d; font-size: 9px; overflow-wrap: anywhere; }
 .personal-contact svg { color: #9a9faf; flex-shrink: 0; }
 .generation-badge { display: flex; align-items: center; gap: 6px; margin-top: 13px; padding: 7px 8px; border-radius: 7px; background: #f2f0ff; color: #6962c4; font-size: 8px; font-weight: 700; }
+.variant-panel { padding: 14px; }
+.variant-panel .sidebar-card-title { padding: 2px 3px 10px; }
+.variant-list { display: flex; flex-direction: column; gap: 6px; }
+.variant-list button { display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 9px 10px; border: 1px solid #e3e5ed; border-radius: 8px; background: #fbfcfe; text-align: left; }
+.variant-list button.active { border-color: var(--indigo); background: #f3f1ff; }
+.variant-list strong { color: #4d566a; font-size: 9px; }
+.variant-list button.active strong { color: var(--indigo); }
+.variant-list span { color: #8a91a1; font-size: 8px; }
 .edit-details-button { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; border: 0; background: transparent; color: #767e90; font-size: 9px; font-weight: 700; padding: 12px 0 0; }
 .edit-details-button:hover { color: var(--indigo); }
 .template-panel { padding: 14px; }

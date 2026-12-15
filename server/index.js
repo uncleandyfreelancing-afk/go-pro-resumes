@@ -10,7 +10,7 @@ const app = createApp();
 
 const server = app.listen(port, '0.0.0.0', () => {
   console.log(`Go Pro Resumes API listening on http://0.0.0.0:${port}`);
-  console.log(`Generation mode: ${process.env.ANTHROPIC_API_KEY ? 'AI with built-in fallback' : 'built-in profession engine'}`);
+  console.log(`Generation mode: ${process.env.ANTHROPIC_API_KEY ? 'AI with built-in fallback' : 'built-in platform-aware engine'}`);
 });
 
 const cleanup = setInterval(() => {

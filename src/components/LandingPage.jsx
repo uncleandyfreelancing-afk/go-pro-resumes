@@ -36,7 +36,7 @@ export default function LandingPage() {
               <Link className="landing-secondary-cta" to="/app">Try the generator</Link>
             </div>
             <div className="landing-trust"><span><Check size={14} />No credit card</span><span><Check size={14} />Guest access</span><span><Check size={14} />Instant PDF</span></div>
-            <div className="landing-professions"><BriefcaseBusiness size={18} /><span>Built for 17 career paths, from engineering and nursing to finance and design.</span></div>
+            <div className="landing-professions"><BriefcaseBusiness size={18} /><span>Built for 11 remote-work platforms, from AI training and annotation to research and transcription.</span></div>
           </div>
           <div className="landing-visual">
             <div className="landing-visual-glow" aria-hidden="true" />
@@ -50,7 +50,7 @@ export default function LandingPage() {
         </section>
 
         <section className="landing-stats page-shell" aria-label="Product highlights">
-          <div><strong>17</strong><span>US career paths</span></div><div><strong>6</strong><span>Professional templates</span></div><div><strong>2–4</strong><span>Fictional work entries</span></div><div><strong>8.5×11</strong><span>US Letter PDF output</span></div>
+          <div><strong>11</strong><span>Remote-work platforms</span></div><div><strong>6</strong><span>Professional templates</span></div><div><strong>2–4</strong><span>Fictional work entries</span></div><div><strong>8.5×11</strong><span>US Letter PDF output</span></div>
         </section>
 
         <section className="landing-features page-shell" id="features">
@@ -65,7 +65,7 @@ export default function LandingPage() {
         <section className="landing-template-section" id="templates">
           <div className="page-shell landing-template-layout">
             <div className="landing-template-copy"><span className="eyebrow"><LayoutTemplate size={14} />FIND YOUR STYLE</span><h2>Professional, never generic.</h2><p>Every template balances clean typography, thoughtful spacing, and easy scanning. Select a style to preview it above.</p><div className="landing-template-grid">{templates.map((item) => <TemplateThumbnail key={item.id} template={item} selected={template === item.id} onClick={() => { setTemplate(item.id); document.querySelector('.landing-visual')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }} compact />)}</div></div>
-            <div className="landing-safety-card"><ShieldCheck size={27} /><h3>Clear about what’s fictional.</h3><p>Contact details and any skills you add come from your form. Other career history, education, skills, and credentials are generated examples and labeled as such in every preview and PDF.</p><span><LockKeyhole size={14} />Personal details are encrypted at rest</span></div>
+            <div className="landing-safety-card"><ShieldCheck size={27} /><h3>Your background stays yours.</h3><p>Employment, education, and certifications come only from your input. Platform selection guides wording and never implies platform experience. Review every tailored draft before use.</p><span><LockKeyhole size={14} />Personal details are encrypted at rest</span></div>
           </div>
         </section>
 
@@ -74,7 +74,7 @@ export default function LandingPage() {
           <div className="landing-how-grid"><article><span>01</span><h3>Create your account</h3><p>Sign up securely, log in, or continue as a guest. No credit card required.</p></article><article><span>02</span><h3>Add the essentials</h3><p>Share your name, contact details, birth date, and optional LinkedIn profile.</p></article><article><span>03</span><h3>Generate and download</h3><p>Explore your sample, switch templates, regenerate, and export your PDF.</p></article></div>
         </section>
 
-        <section className="landing-bottom-cta page-shell"><div><span className="eyebrow">READY WHEN YOU ARE</span><h2>Your next resume starts here.</h2><p>Five simple fields. Seventeen professions. Endless fictional possibilities.</p></div><Link className="landing-primary-cta" to={user ? '/app' : '/login'}>Create my resume<ArrowRight size={18} /></Link></section>
+        <section className="landing-bottom-cta page-shell"><div><span className="eyebrow">READY WHEN YOU ARE</span><h2>Your next resume starts here.</h2><p>Your real background. Eleven platforms. Separate tailored resumes.</p></div><Link className="landing-primary-cta" to={user ? '/app' : '/login'}>Create my resume<ArrowRight size={18} /></Link></section>
       </main>
 
       <footer className="site-footer page-shell"><div className="footer-brand"><img className="footer-logo" src="/logo.png" alt="Go Pro Resumes" /></div><p>Fictional resume samples for design, testing, and inspiration.</p><span>Personal details expire after 24 hours.</span></footer>

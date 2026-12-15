@@ -72,6 +72,7 @@ export default function GeneratorApp() {
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
   const [resume, setResume] = useState(null);
+  const [resumeVariants, setResumeVariants] = useState([]);
   const [template, setTemplate] = useState('modern');
   const [generating, setGenerating] = useState(false);
   const [regenerating, setRegenerating] = useState(false);
@@ -99,8 +100,10 @@ export default function GeneratorApp() {
         body: JSON.stringify(form),
       });
       const data = await responseJson(response);
-      setResume(data.resume);
-      setTemplate(data.resume.template || 'modern');
+      const variants = data.resumes || [data.resume];
+      setResumeVariants(variants);
+      setResume(variants[0]);
+      setTemplate(variants[0].template || 'modern');
       setView('studio');
       scrollTop();
     } catch (error) {
@@ -121,7 +124,8 @@ export default function GeneratorApp() {
       });
       const data = await responseJson(response);
       setResume(data.resume);
-      setToast({ type: 'success', message: `New ${data.resume.profile.title} sample created. Your details were preserved.` });
+      setResumeVariants((current) => current.map((variant) => variant.id === data.resume.id ? data.resume : variant));
+      setToast({ type: 'success', message: `New ${data.resume.profile.title} draft created. Your details were preserved.` });
     } catch (error) {
       setToast({ type: 'error', message: error.message });
     } finally {
@@ -133,6 +137,7 @@ export default function GeneratorApp() {
     if (!resume || nextTemplate === template) return;
     setTemplate(nextTemplate);
     setResume({ ...resume, template: nextTemplate });
+    setResumeVariants((current) => current.map((variant) => variant.id === resume.id ? { ...variant, template: nextTemplate } : variant));
     try {
       const response = await fetch(`/api/resumes/${resume.id}/template`, {
         method: 'PATCH',
@@ -158,9 +163,10 @@ export default function GeneratorApp() {
       const blob = await response.blob();
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
-      const safeName = resume.personal.fullName.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'resume';
+      const targetSuffix = resume.personal.target ? `-${resume.personal.target.platform}-${resume.personal.target.role}` : '';
+      const safeName = `${resume.personal.fullName}${targetSuffix}`.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'resume';
       link.href = url;
-      link.download = `${safeName}-fictional-resume.pdf`;
+      link.download = `${safeName}-resume.pdf`;
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -171,6 +177,13 @@ export default function GeneratorApp() {
     } finally {
       setDownloading(false);
     }
+  }
+
+  function handleVariantChange(id) {
+    const variant = resumeVariants.find((item) => item.id === id);
+    if (!variant) return;
+    setResume(variant);
+    setTemplate(variant.template || 'modern');
   }
 
   function handleEdit() {
@@ -185,11 +198,18 @@ export default function GeneratorApp() {
     try {
       const response = await fetch(`/api/resumes/${resume.id}`, { method: 'DELETE' });
       if (!response.ok) await responseJson(response);
-      setResume(null);
-      setForm(emptyForm);
-      setView('home');
-      setToast({ type: 'success', message: 'Stored sample and personal details deleted.' });
-      scrollTop();
+      const remaining = resumeVariants.filter((variant) => variant.id !== resume.id);
+      setResumeVariants(remaining);
+      if (remaining.length) {
+        setResume(remaining[0]);
+        setTemplate(remaining[0].template || 'modern');
+      } else {
+        setResume(null);
+        setForm(emptyForm);
+        setView('home');
+        scrollTop();
+      }
+      setToast({ type: 'success', message: 'Stored resume and personal details deleted.' });
     } catch (error) {
       setToast({ type: 'error', message: error.message });
     }
@@ -201,7 +221,7 @@ export default function GeneratorApp() {
       {view === 'home' ? (
         <Home form={form} setForm={setForm} onGenerate={handleGenerate} loading={generating} errors={errors} onOpenSample={setSampleModal} />
       ) : resume ? (
-        <Studio resume={resume} template={template} onTemplate={handleTemplate} onRegenerate={handleRegenerate} onDownload={handleDownload} onEdit={handleEdit} onDelete={handleDelete} regenerating={regenerating} downloading={downloading} />
+        <Studio resume={resume} variants={resumeVariants} onVariantChange={handleVariantChange} template={template} onTemplate={handleTemplate} onRegenerate={handleRegenerate} onDownload={handleDownload} onEdit={handleEdit} onDelete={handleDelete} regenerating={regenerating} downloading={downloading} />
       ) : null}
       {sampleModal && <SampleModal template={sampleModal} onClose={() => setSampleModal(null)} />}
       {toast && <div className={`toast toast-${toast.type}`} role="status">{toast.type === 'success' ? <CheckCircle2 size={19} /> : <AlertCircle size={19} />}<span>{toast.message}</span><button type="button" onClick={() => setToast(null)} aria-label="Dismiss notification"><X size={15} /></button></div>}

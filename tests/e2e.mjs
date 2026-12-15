@@ -36,6 +36,20 @@ assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= w
 await page.screenshot({ path: 'test-results/home-desktop.png', fullPage: false });
 await page.screenshot({ path: 'test-results/home-full.png', fullPage: true });
 
+await page.locator('#application-tab').click();
+await page.locator('.platform-option').filter({ hasText: 'Outlier' }).click();
+await page.locator('.platform-option').filter({ hasText: 'Appen' }).click();
+await page.getByLabel('Target job role').selectOption('ai-response-evaluator');
+await page.getByLabel('Job description').fill('We need fact-checking, analytical reasoning, and clear written feedback.');
+await page.locator('#background-tab').click();
+await page.getByRole('button', { name: 'Add education' }).click();
+await page.getByLabel('Degree or qualification').fill('B.A. in English');
+await page.getByLabel('School or institution').fill('Example State University');
+await page.getByRole('button', { name: 'Add project' }).click();
+await page.getByLabel('Project name').fill('Search Quality Research Project');
+await page.getByLabel('What you did and learned').fill('Compared search results, documented relevance judgments, and checked sources for accuracy.');
+await page.getByLabel('Skills used (comma-separated)').fill('Research, Fact-checking, Excel');
+
 await page.locator('#skills-tab').click();
 await page.locator('#core-skills').fill('Leadership');
 await page.getByRole('button', { name: 'Add core skills' }).click();
@@ -60,7 +74,11 @@ await page.locator('.resume-document').waitFor();
 assert.match(await page.locator('.resume-name-row h1').textContent(), /Jordan Taylor/);
 assert.match(await page.locator('.resume-contact').textContent(), /\+1 \(555\) 010-0199/);
 assert.doesNotMatch(await page.locator('.resume-document').textContent(), /1990-06-15/);
-assert.match(await page.locator('.resume-sample-banner').textContent(), /FICTIONAL SAMPLE/);
+assert.match(await page.locator('.resume-sample-banner').textContent(), /TAILORED DRAFT/);
+assert.match(await page.locator('.resume-target').textContent(), /Outlier/);
+assert.match(await page.locator('.resume-projects').textContent(), /Search Quality Research Project/);
+assert.doesNotMatch(await page.locator('.resume-document').textContent(), /Professional Experience/);
+assert.equal(await page.locator('.variant-list button').count(), 2);
 assert.match(await page.locator('.resume-user-skills').textContent(), /Leadership/);
 assert.match(await page.locator('.resume-user-skills').textContent(), /TypeScript/);
 assert.match(await page.locator('.resume-user-skills').textContent(), /SQL/);
@@ -72,11 +90,14 @@ for (const template of ['corporate', 'minimalist', 'executive', 'technical', 'cr
   await page.locator(`.resume-document.resume-${template}`).waitFor();
 }
 
+await page.locator('.variant-list button').filter({ hasText: 'Appen' }).click();
+assert.match(await page.locator('.resume-target').textContent(), /Appen/);
 await Promise.all([
   page.waitForResponse((response) => response.url().includes('/regenerate') && response.status() === 200),
   page.getByRole('button', { name: 'Regenerate Resume' }).click(),
 ]);
-await page.waitForFunction((previous) => document.querySelector('.resume-profession')?.textContent !== previous, originalProfession);
+await page.locator('.regenerating-overlay').waitFor({ state: 'detached' });
+assert.match(await page.locator('.resume-target').textContent(), /Appen/);
 assert.match(await page.locator('.resume-name-row h1').textContent(), /Jordan Taylor/);
 assert.match(await page.locator('.resume-contact').textContent(), /jordan@example.com/);
 assert.match(await page.locator('.resume-user-skills').textContent(), /Leadership/);
@@ -88,7 +109,8 @@ const downloadPromise = page.waitForEvent('download');
 await page.getByRole('button', { name: 'Download PDF' }).click();
 const download = await downloadPromise;
 await download.saveAs('test-results/generated-resume.pdf');
-assert.match(download.suggestedFilename(), /fictional-resume\.pdf$/);
+assert.match(download.suggestedFilename(), /appen/);
+assert.match(download.suggestedFilename(), /resume\.pdf$/);
 await page.getByRole('button', { name: 'Log out' }).click();
 await page.getByRole('button', { name: 'Log in' }).waitFor();
 
@@ -107,6 +129,9 @@ await mobilePage.goto('http://127.0.0.1:5173/app', { waitUntil: 'networkidle' })
 await mobilePage.getByRole('heading', { name: 'Create Your Professional Resume in Seconds.' }).waitFor();
 assert.equal(await mobilePage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'Mobile generator has no horizontal overflow');
 await mobilePage.screenshot({ path: 'test-results/home-mobile.png', fullPage: false });
+await mobilePage.locator('#application-tab').click();
+await mobilePage.locator('.platform-option').filter({ hasText: 'Outlier' }).click();
+await mobilePage.locator('#personal-tab').click();
 await mobilePage.getByLabel('Full name').fill('Jordan Taylor');
 await mobilePage.getByLabel('Date of birth').fill('1990-06-15');
 await mobilePage.getByLabel('Phone number').fill('(555) 010-0199');

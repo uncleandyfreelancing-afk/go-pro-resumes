@@ -5,7 +5,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { z } from 'zod';
 import { generateProfile } from './ai.js';
-import { personalSchema, profileSchema, TEMPLATES } from './generator.js';
+import { generationInputSchema, personalSchema, profileSchema, TEMPLATES } from './generator.js';
 import { createResumePdf } from './pdf.js';
 import { ResumeStore } from './store.js';
 import { VercelBlobStore } from './blob-store.js';
@@ -34,8 +34,9 @@ function publicResume(record) {
     personal: record.personal,
     profile: record.profile,
     generationMode: record.generationMode,
-    fictional: true,
-    notice: 'Contact details are user-provided. All career details are fictional, generated, and unverified.',
+    fictional: false,
+    draft: true,
+    notice: 'Background comes from user input. Platform targeting does not imply employment or qualifications.',
     template: record.template,
   };
 }
@@ -133,16 +134,27 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
   });
 
   app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', professions: 17, templates: TEMPLATES, aiConfigured: Boolean(process.env.ANTHROPIC_API_KEY) });
+    res.json({ status: 'ok', platforms: 11, roles: 11, templates: TEMPLATES, aiConfigured: Boolean(process.env.ANTHROPIC_API_KEY) });
   });
 
   app.post('/api/resumes', generationLimiter, async (req, res, next) => {
     try {
-      const parsed = personalSchema.safeParse(req.body);
+      const parsed = generationInputSchema.safeParse(req.body);
       if (!parsed.success) return res.status(400).json({ error: 'Please check the highlighted fields.', fields: validationFields(parsed.error) });
-      const { profile, generationMode } = await generateProfile({ dob: parsed.data.dob });
-      const resume = await store.create({ personal: parsed.data, profile, generationMode });
-      res.status(201).json({ resume: publicResume(resume) });
+      const resumes = [];
+      for (const platform of parsed.data.platforms) {
+        const target = {
+          platform,
+          role: parsed.data.role,
+          customRole: parsed.data.customRole,
+          jobDescription: parsed.data.jobDescription,
+        };
+        const personal = { ...parsed.data, target };
+        const { profile, generationMode } = await generateProfile({ personal, target });
+        const resume = await store.create({ personal, profile, generationMode });
+        resumes.push(publicResume(resume));
+      }
+      res.status(201).json({ resume: resumes[0], resumes });
     } catch (error) {
       next(error);
     }
@@ -152,7 +164,6 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
     try {
       const existing = await store.get(req.params.id);
       let personal = existing?.personal;
-      let avoidProfessions = existing?.usedProfessions || [];
 
       // Serverless storage can be replaced between requests. The browser keeps the
       // current sample, so validated fallback data can recreate it without loss.
@@ -160,10 +171,39 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
         const fallback = personalSchema.safeParse(req.body?.personal);
         if (!fallback.success) return res.status(404).json({ error: 'This sample has expired. Please create a new one.' });
         personal = fallback.data;
-        avoidProfessions = typeof req.body?.currentProfession === 'string' ? [req.body.currentProfession] : [];
       }
 
-      const { profile, generationMode } = await generateProfile({ dob: personal.dob, avoidProfessions });
+      const target = personal.target || {
+        platform: (personal.platforms || [])[0] || 'other',
+        role: personal.role || 'ai-trainer',
+        customRole: personal.customRole || '',
+        jobDescription: personal.jobDescription || '',
+      };
+      personal = {
+        ...personal,
+        skills: { core: [], technical: [], tools: [], ...personal.skills },
+        target,
+      };
+      if (!personal.background) {
+        const legacy = existing?.profile;
+        personal.background = {
+          hasExperience: Boolean(legacy?.experience?.length),
+          experience: (legacy?.experience || []).map((job) => ({
+            ...job,
+            achievements: job.achievements || (job.achievement ? [job.achievement] : []),
+          })),
+          education: legacy?.education ? {
+            ...legacy.education,
+            graduationYear: legacy.education.graduationYear ? String(legacy.education.graduationYear) : '',
+          } : null,
+          certifications: (legacy?.certifications || []).map((certification) => ({
+            ...certification,
+            year: certification.year ? String(certification.year) : '',
+          })),
+          projects: legacy?.projects || [],
+        };
+      }
+      const { profile, generationMode } = await generateProfile({ personal, target });
       let resume = existing
         ? await store.replaceProfile(req.params.id, profile, generationMode)
         : await store.create({ personal, profile, generationMode });
@@ -204,11 +244,12 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
       const parsed = templateSchema.safeParse(req.body.template || existing?.template);
       if (!parsed.success) return res.status(400).json({ error: 'Choose a valid resume template.' });
       const pdf = await createResumePdf({ personal, profile, template: parsed.data });
-      const safeName = personal.fullName.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').slice(0, 60) || 'resume';
+      const targetSuffix = personal.target ? `-${personal.target.platform}-${personal.target.role}` : '';
+      const safeName = `${personal.fullName}${targetSuffix}`.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').slice(0, 100) || 'resume';
       res.set({
         'Content-Type': 'application/pdf',
         'Content-Length': pdf.length,
-        'Content-Disposition': `attachment; filename="${safeName}-fictional-resume.pdf"`,
+        'Content-Disposition': `attachment; filename="${safeName}-resume.pdf"`,
         'X-Content-Type-Options': 'nosniff',
       });
       res.send(pdf);
