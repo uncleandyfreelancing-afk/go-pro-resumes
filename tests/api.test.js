@@ -7,6 +7,7 @@ import request from 'supertest';
 import { createApp } from '../server/app.js';
 import { ResumeStore } from '../server/store.js';
 import { validPersonal } from './fixtures.js';
+import { PLATFORM_IDS } from '../server/data/platforms.js';
 
 delete process.env.ANTHROPIC_API_KEY;
 
@@ -125,7 +126,7 @@ test('health endpoint reports platform capabilities without exposing secrets', a
   const { app } = setup();
   const response = await request(app).get('/api/health').expect(200);
   assert.equal(response.body.status, 'ok');
-  assert.equal(response.body.platforms, 11);
+  assert.equal(response.body.platforms, PLATFORM_IDS.length);
   assert.equal(response.body.roles, 11);
   assert.equal(response.body.templates.length, 6);
   assert.equal(Object.hasOwn(response.body, 'apiKey'), false);

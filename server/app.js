@@ -6,6 +6,7 @@ import path from 'node:path';
 import { z } from 'zod';
 import { generateProfile } from './ai.js';
 import { generationInputSchema, personalSchema, profileSchema, TEMPLATES } from './generator.js';
+import { PLATFORM_IDS, ROLE_IDS } from './data/platforms.js';
 import { createResumePdf } from './pdf.js';
 import { ResumeStore } from './store.js';
 import { VercelBlobStore } from './blob-store.js';
@@ -136,7 +137,7 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
   });
 
   app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', platforms: 11, roles: 11, templates: TEMPLATES, aiConfigured: Boolean(process.env.ANTHROPIC_API_KEY) });
+    res.json({ status: 'ok', platforms: PLATFORM_IDS.length, roles: ROLE_IDS.length, templates: TEMPLATES, aiConfigured: Boolean(process.env.ANTHROPIC_API_KEY) });
   });
 
   app.post('/api/resumes', generationLimiter, async (req, res, next) => {

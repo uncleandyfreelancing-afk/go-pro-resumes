@@ -37,8 +37,11 @@ await page.screenshot({ path: 'test-results/home-desktop.png', fullPage: false }
 await page.screenshot({ path: 'test-results/home-full.png', fullPage: true });
 
 await page.locator('#application-tab').click();
+await page.locator('#platform-search').fill('Alignerr');
+assert.equal(await page.locator('.platform-option').count(), 1);
+await page.locator('#platform-search').fill('');
 await page.locator('.platform-option').filter({ hasText: 'Outlier' }).click();
-await page.locator('.platform-option').filter({ hasText: 'Appen' }).click();
+await page.locator('.platform-option').filter({ hasText: /^Appen$/ }).click();
 await page.getByLabel('Target job role').selectOption('ai-response-evaluator');
 await page.getByLabel('Job description').fill('We need fact-checking, analytical reasoning, and clear written feedback.');
 await page.locator('#skills-tab').click();
@@ -81,7 +84,7 @@ for (const template of ['corporate', 'minimalist', 'executive', 'technical', 'cr
   await page.locator(`.resume-document.resume-${template}`).waitFor();
 }
 
-await page.locator('.variant-list button').filter({ hasText: 'Appen' }).click();
+await page.locator('.variant-list button').filter({ hasText: /^Appen/ }).click();
 assert.match(await page.locator('.resume-target').textContent(), /Appen/);
 await Promise.all([
   page.waitForResponse((response) => response.url().includes('/regenerate') && response.status() === 200),

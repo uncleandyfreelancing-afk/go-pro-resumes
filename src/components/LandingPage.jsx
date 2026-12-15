@@ -36,7 +36,7 @@ export default function LandingPage() {
               <Link className="landing-secondary-cta" to="/app">Try the generator</Link>
             </div>
             <div className="landing-trust"><span><Check size={14} />No credit card</span><span><Check size={14} />Guest access</span><span><Check size={14} />Instant PDF</span></div>
-            <div className="landing-professions"><BriefcaseBusiness size={18} /><span>Built for 11 remote-work platforms, from AI training and annotation to research and transcription.</span></div>
+            <div className="landing-professions"><BriefcaseBusiness size={18} /><span>Built for 62 remote-work platforms, from AI training and annotation to research and transcription.</span></div>
           </div>
           <div className="landing-visual">
             <div className="landing-visual-glow" aria-hidden="true" />
@@ -50,7 +50,7 @@ export default function LandingPage() {
         </section>
 
         <section className="landing-stats page-shell" aria-label="Product highlights">
-          <div><strong>11</strong><span>Remote-work platforms</span></div><div><strong>6</strong><span>Professional templates</span></div><div><strong>2–4</strong><span>Fictional work entries</span></div><div><strong>8.5×11</strong><span>US Letter PDF output</span></div>
+          <div><strong>62</strong><span>Remote-work platforms</span></div><div><strong>6</strong><span>Professional templates</span></div><div><strong>2–4</strong><span>Fictional work entries</span></div><div><strong>8.5×11</strong><span>US Letter PDF output</span></div>
         </section>
 
         <section className="landing-features page-shell" id="features">
@@ -74,7 +74,7 @@ export default function LandingPage() {
           <div className="landing-how-grid"><article><span>01</span><h3>Create your account</h3><p>Sign up securely, log in, or continue as a guest. No credit card required.</p></article><article><span>02</span><h3>Add the essentials</h3><p>Share your name, contact details, birth date, and optional LinkedIn profile.</p></article><article><span>03</span><h3>Generate and download</h3><p>Explore your sample, switch templates, regenerate, and export your PDF.</p></article></div>
         </section>
 
-        <section className="landing-bottom-cta page-shell"><div><span className="eyebrow">READY WHEN YOU ARE</span><h2>Your next resume starts here.</h2><p>Your real background. Eleven platforms. Separate tailored resumes.</p></div><Link className="landing-primary-cta" to={user ? '/app' : '/login'}>Create my resume<ArrowRight size={18} /></Link></section>
+        <section className="landing-bottom-cta page-shell"><div><span className="eyebrow">READY WHEN YOU ARE</span><h2>Your next resume starts here.</h2><p>Automatic sample background. 62 platforms. Separate tailored resumes.</p></div><Link className="landing-primary-cta" to={user ? '/app' : '/login'}>Create my resume<ArrowRight size={18} /></Link></section>
       </main>
 
       <footer className="site-footer page-shell"><div className="footer-brand"><img className="footer-logo" src="/logo.png" alt="Go Pro Resumes" /></div><p>Fictional resume samples for design, testing, and inspiration.</p><span>Personal details expire after 24 hours.</span></footer>

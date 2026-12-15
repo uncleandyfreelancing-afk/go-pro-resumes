@@ -83,7 +83,7 @@ export const personalSchema = z.object({
   }, 'Enter a valid LinkedIn profile URL, such as https://www.linkedin.com/in/yourname.'),
   location: optionalText(120),
   skills: userSkillsSchema,
-  platforms: z.array(platformSchema).max(11).default([]),
+  platforms: z.array(platformSchema).max(PLATFORM_IDS.length).default([]),
   role: roleSchema.default('ai-trainer'),
   customRole: optionalText(80),
   jobDescription: z.string().trim().max(10000).optional().default(''),
@@ -93,7 +93,7 @@ export const personalSchema = z.object({
 });
 
 export const generationInputSchema = personalSchema.extend({
-  platforms: z.array(platformSchema).min(1, 'Select at least one remote work platform.').max(11),
+  platforms: z.array(platformSchema).min(1, 'Select at least one remote work platform.').max(PLATFORM_IDS.length),
   role: roleSchema,
 }).superRefine((value, context) => {
   if (value.role === 'other' && value.customRole.trim().length < 2) {

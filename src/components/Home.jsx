@@ -32,9 +32,9 @@ export default function Home({ form, setForm, onGenerate, loading, errors, onOpe
             <div className="career-path-card">
               <div className="career-path-icon"><BriefcaseBusiness size={20} /></div>
               <div>
-                <strong>One form. Eleven remote-work platforms.</strong>
+                <strong>One form. 62 remote-work platforms.</strong>
                 <p>Tailored resumes for AI training, annotation, evaluation, research, and more.</p>
-                <div className="profession-chips"><span>Outlier</span><span>Appen</span><span>DataAnnotation</span><span>+8 more</span></div>
+                <div className="profession-chips"><span>Outlier</span><span>Appen</span><span>DataAnnotation</span><span>+59 more</span></div>
               </div>
             </div>
           </div>
@@ -111,7 +111,7 @@ export default function Home({ form, setForm, onGenerate, loading, errors, onOpe
 
       <section className="bottom-cta page-shell">
         <div className="cta-orb" aria-hidden="true" />
-        <div><span className="eyebrow">YOUR BLANK PAGE ENDS HERE</span><h2>Ready to meet your next resume?</h2><p>Your real background. Eleven platforms. Separate tailored resumes.</p></div>
+        <div><span className="eyebrow">YOUR BLANK PAGE ENDS HERE</span><h2>Ready to meet your next resume?</h2><p>Automatic sample background. 62 platforms. Separate tailored resumes.</p></div>
         <a className="cta-button" href="#generator">Create my sample<ArrowRight size={18} /></a>
       </section>
 

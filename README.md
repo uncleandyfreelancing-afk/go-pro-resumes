@@ -4,19 +4,14 @@ A platform-aware remote-work resume generator with a marketing landing page, sec
 
 ## Platform-aware generation
 
-Users can select one or more platforms and receive a separate tailored resume for each:
+Users can select one or more platforms and receive a separate tailored resume for each. The searchable directory includes **62 curated platforms** across four categories:
 
-- Appen
-- Unshake (unverified name; generic role guidance is used)
-- Outlier
-- OneForma
-- Micro1
-- DataAnnotation
-- Scale AI
-- TELUS Digital AI
-- Remotasks
-- Microworkers
-- Other
+- **AI Training & Data:** Appen, Outlier, OneForma, Micro1, DataAnnotation, Scale AI, TELUS Digital AI, Remotasks, Microworkers, Alignerr, Mercor, Handshake AI, Turing, SME Careers (SuperAnnotate), Meridial (Invisible Technologies), Aligned Labs, RWS TrainAI, iMerit, CloudFactory, Sama, Mindrift (formerly Toloka), CrowdGen by Appen, Clickworker, SproutGigs, Prolific, Welocalize, TaskUs, and ModSquad
+- **Freelance Marketplaces:** Upwork, Fiverr, Freelancer.com, PeoplePerHour, Toptal, Contra, and Wellfound
+- **Remote Job Boards:** Remote.co, We Work Remotely, FlexJobs, Remote OK, Himalayas, Jobspresso, Working Nomads, Remotive, Dynamite Jobs, NoDesk, and Jobicy
+- **Virtual Assistance & Operations:** Belay, Boldly, Time Etc, Zirtual, Fancy Hands, Wing, Prialto, 24/7 Virtual Assistant, LiveOps, Working Solutions, Arise, Concentrix, Foundever, and TTEC
+
+Unshake remains labeled as unverified. Closed platforms are intentionally excluded, and Toloka is represented by its current Mindrift branding. This is a curated directory, not a claim that every remote-work platform is included.
 
 Target roles include AI Trainer, AI Data Annotator, AI Response Evaluator, Search Engine Evaluator, Content Moderator, Online Researcher, Transcriptionist, Data Collection Specialist, Image and Video Annotator, Virtual Assistant, and custom remote roles.
 

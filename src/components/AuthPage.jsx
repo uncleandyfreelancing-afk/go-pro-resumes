@@ -68,7 +68,7 @@ export default function AuthPage() {
           <h1>A smarter resume is just a few clicks away.</h1>
           <p>Join Go Pro Resumes and turn a few simple details into a polished professional sample.</p>
           <div className="auth-benefits">
-            <div><span><WandSparkles size={18} /></span><div><strong>Platform-tailored resumes</strong><p>Explore 11 remote-work platforms with role-specific customization.</p></div></div>
+            <div><span><WandSparkles size={18} /></span><div><strong>Platform-tailored resumes</strong><p>Explore 62 remote-work platforms with role-specific customization.</p></div></div>
             <div><span><LayoutTemplate size={18} /></span><div><strong>Six professional templates</strong><p>Find a clean, readable style that fits your story.</p></div></div>
             <div><span><FileDown size={18} /></span><div><strong>Instant US Letter PDFs</strong><p>Download polished, selectable-text resumes in seconds.</p></div></div>
           </div>

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateLocalProfile, generationInputSchema, getGeneratedSkills, personalSchema } from '../server/generator.js';
 import { experiencedPersonal, makeTarget, validPersonal } from './fixtures.js';
+import { getPlatform, PLATFORM_IDS } from '../server/data/platforms.js';
 
 test('automatic background is fictional, varied, and platform-specific', () => {
   const profile = generateLocalProfile({ personal: validPersonal, target: makeTarget() });
@@ -42,16 +43,35 @@ test('platform and role combinations tailor summaries without adding unsupported
     ['telus-digital', 'online-researcher'],
     ['micro1', 'ai-trainer'],
     ['unshake', 'virtual-assistant'],
+    ['alignerr', 'ai-trainer'],
+    ['mercor', 'ai-response-evaluator'],
+    ['mindrift', 'ai-data-annotator'],
+    ['clickworker', 'data-collection-specialist'],
+    ['upwork', 'virtual-assistant'],
+    ['remote-co', 'online-researcher'],
+    ['belay', 'virtual-assistant'],
   ];
   for (const [platform, role] of combinations) {
     const target = makeTarget({ platform, role });
     const profile = generateLocalProfile({ personal: validPersonal, target });
     const allowed = getGeneratedSkills(validPersonal, target, true);
     assert.equal(profile.professionId, role);
+    assert.match(profile.summary.toLowerCase(), new RegExp(getPlatform(platform).label.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
     assert.ok(profile.summary.length >= 50);
     for (const category of ['core', 'technical', 'tools']) {
       assert.deepEqual(profile.skills[category], allowed[category]);
     }
+  }
+});
+
+test('every listed platform generates a valid tailored sample', () => {
+  assert.ok(PLATFORM_IDS.length >= 60);
+  for (const platform of PLATFORM_IDS) {
+    const profile = generateLocalProfile({ personal: validPersonal, target: makeTarget({ platform }) });
+    assert.equal(profile.generatedBackground, true);
+    assert.ok(profile.summary.length >= 50);
+    assert.ok(profile.experience.length > 0);
+    assert.ok(profile.skills.core.length > 0);
   }
 });
 

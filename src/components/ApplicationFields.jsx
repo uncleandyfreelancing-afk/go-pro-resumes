@@ -1,8 +1,16 @@
-import { Check, Info, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { Check, Info, Search, Sparkles } from 'lucide-react';
 import { PLATFORMS, ROLES } from '../platforms.js';
 
 export default function ApplicationFields({ values, onChange, errors, disabled }) {
+  const [query, setQuery] = useState('');
   const selectedPlatforms = values.platforms || [];
+  const normalizedQuery = query.trim().toLowerCase();
+  const filteredPlatforms = PLATFORMS.filter((platform) => {
+    if (!normalizedQuery) return true;
+    return [platform.label, platform.category, ...platform.focus].join(' ').toLowerCase().includes(normalizedQuery);
+  });
+  const categories = [...new Set(filteredPlatforms.map((platform) => platform.category))];
 
   function togglePlatform(platform) {
     const next = selectedPlatforms.includes(platform)
@@ -11,22 +19,33 @@ export default function ApplicationFields({ values, onChange, errors, disabled }
     onChange('platforms', next);
   }
 
+  function renderPlatform(platform) {
+    const selected = selectedPlatforms.includes(platform.id);
+    return <label className={`platform-option ${selected ? 'selected' : ''}`} key={platform.id}>
+      <input type="checkbox" checked={selected} onChange={() => togglePlatform(platform.id)} disabled={disabled} />
+      <span className="platform-check">{selected && <Check size={11} />}</span>
+      <span>{platform.label}</span>
+    </label>;
+  }
+
   return (
     <div className="application-panel">
       <fieldset className={`platform-fieldset ${errors.platforms ? 'has-error' : ''}`}>
         <div className="field-label-row">
           <legend>Remote work platforms</legend>
-          <span>SELECT ALL THAT APPLY</span>
+          <span>{selectedPlatforms.length} SELECTED</span>
         </div>
-        <div className="platform-grid">
-          {PLATFORMS.map((platform) => {
-            const selected = selectedPlatforms.includes(platform.id);
-            return <label className={`platform-option ${selected ? 'selected' : ''}`} key={platform.id}>
-              <input type="checkbox" checked={selected} onChange={() => togglePlatform(platform.id)} disabled={disabled} />
-              <span className="platform-check">{selected && <Check size={11} />}</span>
-              <span>{platform.label}</span>
-            </label>;
-          })}
+        <div className="platform-search">
+          <Search size={14} />
+          <input id="platform-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={`Search ${PLATFORMS.length} platforms…`} disabled={disabled} />
+          <span>{filteredPlatforms.length}</span>
+        </div>
+        <div className="platform-groups">
+          {categories.map((category) => <section className="platform-group" key={category}>
+            <h4>{category}</h4>
+            <div className="platform-grid">{filteredPlatforms.filter((platform) => platform.category === category).map(renderPlatform)}</div>
+          </section>)}
+          {!filteredPlatforms.length && <p className="background-empty-note">No platforms match “{query}”. Try a different search.</p>}
         </div>
         {errors.platforms && <p className="field-error">{errors.platforms}</p>}
         {selectedPlatforms.includes('unshake') && <p className="platform-warning"><Info size={12} />Unshake could not be verified as a platform name. Confirm it before using this option.</p>}
