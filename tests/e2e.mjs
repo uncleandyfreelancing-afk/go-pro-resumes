@@ -10,7 +10,10 @@ const errors = [];
 page.on('pageerror', (error) => errors.push(error.message));
 page.on('console', (message) => { if (message.type() === 'error') errors.push(message.text()); });
 
-await page.goto('http://127.0.0.1:5173', { waitUntil: 'networkidle' });
+await page.goto('http://127.0.0.1:5173', { waitUntil: 'domcontentloaded' });
+await page.locator('.preloader').waitFor({ state: 'visible', timeout: 5000 });
+assert.match(await page.locator('.preloader-wordmark').textContent(), /GO PRO RESUMES/);
+await page.locator('.preloader').waitFor({ state: 'hidden', timeout: 10000 });
 await page.getByRole('heading', { name: 'Go further with a resume that stands out.' }).waitFor();
 assert.equal(await page.locator('.landing-template-grid .template-option').count(), 6);
 assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1), true, 'Desktop landing has no horizontal overflow');

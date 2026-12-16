@@ -4,6 +4,7 @@ import { AuthProvider } from './auth.jsx';
 import LandingPage from './components/LandingPage.jsx';
 import AuthPage from './components/AuthPage.jsx';
 import GeneratorApp from './GeneratorApp.jsx';
+import Preloader from './components/Preloader.jsx';
 function RouteScroll() {
   const {
     pathname
@@ -20,6 +21,7 @@ export default function App() {
   return <BrowserRouter>
       <AuthProvider>
         <RouteScroll />
+        <Preloader />
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<AuthPage />} />
