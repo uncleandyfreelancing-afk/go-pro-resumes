@@ -58,16 +58,17 @@ test('all six templates produce valid US Letter PDFs with tailored labels and re
   }
 });
 
-test('genuine PDFs omit empty background sections and include application competencies', async () => {
+test('automatic background PDFs include generated sections without the word sample', async () => {
   const profile = generateLocalProfile({ personal: validPersonal, target });
   const buffer = await createResumePdf({ personal: validPersonal, profile, template: 'modern' });
   const pages = await inspectPdf(buffer);
   const text = pages.map((page) => page.text).join(' ');
-  assert.match(text, /TAILORED DRAFT/);
-  assert.doesNotMatch(text, /PROFESSIONAL\s+EXPERIENCE/i);
-  assert.doesNotMatch(text, /CERTIFICATIONS/i);
-  assert.doesNotMatch(text, /PROJECTS/i);
-  assert.match(text, /ROLE-RELEVANT COMPETENCIES/i);
+  assert.match(text, /FICTIONAL BACKGROUND/);
+  assert.match(text, /PROFESSIONAL\s+EXPERIENCE/i);
+  assert.match(text, /CERTIFICATIONS/i);
+  assert.match(text, /PROJECTS/i);
+  assert.match(text, /Practice Project/);
+  assert.match(text, /Fictional AI Response Evaluator/);
   assert.doesNotMatch(text, /FICTIONAL SAMPLE|Sample AI/i);
 });
 
@@ -79,8 +80,8 @@ test('young entry-level profiles omit work history while retaining generated edu
   const text = pages.map((page) => page.text).join(' ');
   assert.equal(profile.experience.length, 0);
   assert.doesNotMatch(text, /PROFESSIONAL\s+EXPERIENCE/i);
-  assert.match(text, /Entry-level AI Response Evaluator/);
-  assert.doesNotMatch(text, /PROJECTS/i);
+  assert.match(text, /Entry-level fictional AI Response Evaluator/);
+  assert.match(text, /PROJECTS/i);
 });
 
 test('user-provided skills are included and clearly labeled in the PDF', async () => {

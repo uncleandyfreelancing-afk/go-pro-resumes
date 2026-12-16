@@ -91,7 +91,7 @@ export default function PersonalForm({ values, onChange, onSubmit, loading, serv
         <div>
           <span className="eyebrow">START WITH THE ESSENTIALS</span>
           <h2>Tell us about you.</h2>
-          <p>Your real details. Your platforms. Application-tailored skills.</p>
+          <p>Your details. Your platforms. Automatic background and skills.</p>
         </div>
       </div>
 

@@ -71,7 +71,7 @@ export default function ApplicationFields({ values, onChange, errors, disabled }
         <p className="job-description-note">Actual requirements take priority over generic platform guidance.</p>
       </div>
 
-      <div className="auto-background-note"><Sparkles size={14} /><p><strong>Genuine resume mode.</strong> No fictional employers, degrees, certifications, or projects. Only your real details and application-relevant competencies are used.</p></div>
+      <div className="auto-background-note"><Sparkles size={14} /><p><strong>Automatic background and skills.</strong> Work history, education, projects, certifications, and role-relevant competencies are generated automatically as clearly labeled fictional content.</p></div>
     </div>
   );
 }

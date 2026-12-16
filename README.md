@@ -17,14 +17,15 @@ Target roles include AI Trainer, AI Data Annotator, AI Response Evaluator, Searc
 
 Platform and role guidance influences summaries, relevant competencies, and resume terminology. An optional job description takes priority over generic platform guidance. Multiple selected platforms produce separate resume variants with independent previews, template settings, regeneration, and platform-specific PDF filenames.
 
-## Genuine resume mode
+## Automatic background and labeling
 
-The Background and Skills input tabs have been removed. New resumes do **not** generate employment, education, certifications, or projects.
+The Background and Skills input tabs have been removed. Work history, education, certifications, and projects are generated automatically from the selected platform and role.
 
-- No fictional employers, degrees, certifications, or projects are inserted.
-- Empty background sections are omitted from the preview and PDF.
+- Generated sections are labeled as **fictional background** in the preview and every PDF page; the word “sample” is not used in generated summaries or labels.
+- Generated employers are fictional and are never the selected application platform.
 - Contact details remain user-provided. Role-relevant competencies are generated from the selected platform, target role, and optional job description.
-- Summaries use candidate objectives and transferable competencies rather than invented experience.
+- Regeneration varies the fictional employer set while preserving contact details, target platform, and role.
+- Younger entry-level profiles omit work history and use generated education and projects instead.
 - Legacy user-provided backgrounds remain preserved and are labeled as tailored drafts.
 - Platform names appear only as application targets and never as implied employers.
 
@@ -78,7 +79,7 @@ Copy `.env.example` to `.env` and set `ANTHROPIC_API_KEY` to enable AI-written s
 
 Without a key—or if the AI request fails validation, times out, returns unsupported skills, or is unavailable—the app uses its built-in platform-aware generation engine. The workspace identifies which engine created the draft.
 
-When AI is enabled, the provider receives the selected platform, role, optional job description, user-provided background when present, role-relevant competencies, and location. Names, phone numbers, email addresses, LinkedIn URLs, exact birth dates, and other contact details are not included in AI requests. API keys remain server-side.
+When AI is enabled, the provider receives the selected platform, role, optional job description, generated fictional background, role-relevant competencies, and location. Names, phone numbers, email addresses, LinkedIn URLs, exact birth dates, and other contact details are not included in AI requests. API keys remain server-side.
 
 ## Privacy and draft safeguards
 
@@ -87,7 +88,7 @@ When AI is enabled, the provider receives the selected platform, role, optional 
 - Authentication sessions use signed HttpOnly, SameSite=Lax cookies; Secure is enabled on Vercel.
 - Resume records expire after 24 hours and can be deleted immediately from the workspace.
 - Date of birth is never shown in the preview or PDF.
-- Regeneration preserves the entered contact details, target platform, role, and genuine background while refreshing application-relevant competencies.
+- Regeneration preserves the entered contact details, target platform, and role while varying the fictional background and application-relevant competencies.
 - Legacy user-provided skills remain separately labeled in a **User-Provided Skills** section when present.
 - Platform targeting never implies employment, qualifications, or platform experience.
 
@@ -101,7 +102,7 @@ For production deployment, use HTTPS, a managed secret for the encryption key, p
 - `server/auth.js` — scrypt password hashing and signed session cookies
 - `server/app.js` — validated API, rate limits, security headers, authentication, and workflow routes
 - `server/ai.js` — server-only AI tailoring with validated output and evidence-only skill constraints
-- `server/generator.js` — platform/role customization, input schemas, and genuine application-specific generation
+- `server/generator.js` — platform/role customization, input schemas, and automatic fictional-background generation
 - `server/data/platforms.js` — platform and role guidance
 - `server/store.js` — encrypted, expiring local personal-detail store
 - `server/blob-store.js` — encrypted private Vercel Blob persistence for serverless deployments
@@ -115,7 +116,7 @@ npm test
 npm run build
 ```
 
-The automated suite covers account creation, login, logout, session persistence, credential encryption, input validation, platform and role combinations, job-description priority, genuine background handling, application-specific competencies, entry-level resumes, legacy user-provided work history, multi-platform generation, template changes, deletion, PDF dimensions, text bounds, tailored labels, multi-page output, and Vercel routing.
+The automated suite covers account creation, login, logout, session persistence, credential encryption, input validation, platform and role combinations, job-description priority, automatic fictional backgrounds, regeneration variation, entry-level resumes, legacy user-provided work history, multi-platform generation, template changes, deletion, PDF dimensions, text bounds, fictional-background labels, multi-page output, and Vercel routing.
 
 With the dev server running, browser workflow tests are also available:
 
@@ -124,4 +125,4 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The browser test covers the landing page, account creation, session reloads, logout, multi-platform selection, genuine background handling, all six template switches, resume variant switching, regeneration, personal-detail preservation, responsive layouts, and platform-specific PDF downloads. `npm run test:pdf:visual` renders the downloaded PDF pages into `test-results/` for inspection.
+The browser test covers the landing page, account creation, session reloads, logout, multi-platform selection, automatic background generation, all six template switches, resume variant switching, regeneration, personal-detail preservation, responsive layouts, and platform-specific PDF downloads. `npm run test:pdf:visual` renders the downloaded PDF pages into `test-results/` for inspection.

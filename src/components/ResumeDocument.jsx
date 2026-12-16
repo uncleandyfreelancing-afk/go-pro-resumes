@@ -14,11 +14,11 @@ const ResumeDocument = forwardRef(function ResumeDocument({ resume, template = '
   const isGeneratedSample = resume.id === 'sample' || profile.generatedBackground;
 
   return (
-    <article ref={ref} className={`resume-document resume-${template}`} aria-label={`${resume.id === 'sample' ? 'Fictional resume sample' : 'Tailored resume draft'} for ${personal.fullName}`}>
+    <article ref={ref} className={`resume-document resume-${template}`} aria-label={`${resume.id === 'sample' ? 'Fictional resume illustration' : 'Tailored resume draft'} for ${personal.fullName}`}>
       <div className="resume-sample-banner">
         <FlaskConical size={12} strokeWidth={2.2} />
-        <strong>{isGeneratedSample ? 'FICTIONAL SAMPLE' : 'TAILORED DRAFT'}</strong>
-        <span>{isGeneratedSample ? 'Fictional background generated for sample use' : 'Platform targeting is not employment history'}</span>
+        <strong>{isGeneratedSample ? 'FICTIONAL BACKGROUND' : 'TAILORED DRAFT'}</strong>
+        <span>{isGeneratedSample ? 'Fictional background generated for illustration' : 'Platform targeting is not employment history'}</span>
       </div>
 
       <header className="resume-header">
@@ -130,7 +130,7 @@ const ResumeDocument = forwardRef(function ResumeDocument({ resume, template = '
       </main>
 
       <footer className="resume-footer">
-        <span>{resume.id === 'sample' ? 'Fully fictional example. All contact and career details are invented.' : isGeneratedSample ? 'Fictional background and competencies generated for sample purposes; contact details came from your form.' : 'Tailored draft. User-provided background only; platform targeting does not imply employment or qualifications.'}</span>
+        <span>{resume.id === 'sample' ? 'Fully fictional example. All contact and career details are invented.' : isGeneratedSample ? 'Fictional background and competencies generated for illustration; contact details came from your form.' : 'Tailored draft. User-provided background only; platform targeting does not imply employment or qualifications.'}</span>
         <span>US LETTER</span>
       </footer>
     </article>

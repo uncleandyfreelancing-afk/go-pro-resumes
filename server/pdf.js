@@ -37,7 +37,7 @@ export function createResumePdf({ personal, profile, template = 'modern' }) {
       info: {
         Title: `${personal.fullName} — ${personal.target ? getRole(personal.target.role, personal.target.customRole).label : 'Remote Work'} Resume Draft`,
         Author: 'Go Pro Resumes',
-        Subject: generatedBackground ? 'Fictional resume sample with generated background' : 'Platform-tailored resume draft using user-provided background',
+        Subject: generatedBackground ? 'Fictional resume illustration with generated background' : 'Platform-tailored resume draft using user-provided background',
         Keywords: 'remote work, platform-tailored resume, user-provided background',
         Creator: 'Go Pro Resumes',
       },
@@ -62,10 +62,10 @@ export function createResumePdf({ personal, profile, template = 'modern' }) {
       doc.fillColor('#775414').font('Helvetica-Bold').fontSize(7.4).text(
         continuation
           ? generatedBackground
-            ? 'FICTIONAL SAMPLE — GENERATED BACKGROUND IS NOT VERIFIED.'
+            ? 'FICTIONAL BACKGROUND — GENERATED CONTENT IS NOT VERIFIED.'
             : 'TAILORED DRAFT — REVIEW GENERATED WORDING BEFORE USE.'
           : generatedBackground
-            ? 'FICTIONAL SAMPLE — Employment, education & credentials are generated examples.'
+            ? 'FICTIONAL BACKGROUND — Employment, education & credentials are generated examples.'
             : 'TAILORED DRAFT — Platform targeting is not employment history; review before use.',
         MARGIN + 9,
         32,
@@ -260,7 +260,7 @@ export function createResumePdf({ personal, profile, template = 'modern' }) {
       doc.moveTo(MARGIN, 750).lineTo(PAGE_WIDTH - MARGIN, 750).lineWidth(0.45).strokeColor('#d9dce3').stroke();
       doc.fillColor('#737986').font('Helvetica').fontSize(7.2).text(
         generatedBackground
-          ? 'Fictional background and competencies generated for sample purposes; contact details came from the form.'
+          ? 'Fictional background and competencies generated for illustration; contact details came from the form.'
           : 'Tailored draft. User-provided background only; platform targeting does not imply employment or qualifications.',
         MARGIN,
         758,

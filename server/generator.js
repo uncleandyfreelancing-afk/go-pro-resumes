@@ -198,8 +198,109 @@ function hasProvidedBackground(background) {
   return Boolean(background && (background.hasExperience || background.education || background.certifications.length || background.projects.length));
 }
 
+const companyPairs = [
+  ['Northstar Digital Services', 'Brightfield Content Labs'],
+  ['Cedarline Research Group', 'Willow Data Collective'],
+  ['Clearpath Remote Solutions', 'Juniper Online Services'],
+  ['Bluebird Review Partners', 'Copperleaf Digital Works'],
+];
+
+const positionByRole = {
+  'ai-trainer': ['AI Content Reviewer', 'Writing and Evaluation Assistant'],
+  'ai-data-annotator': ['Data Annotation Associate', 'Quality Review Assistant'],
+  'ai-response-evaluator': ['AI Response Reviewer', 'Content Evaluation Assistant'],
+  'search-engine-evaluator': ['Search Quality Reviewer', 'Online Research Assistant'],
+  'content-moderator': ['Content Moderation Associate', 'Online Safety Reviewer'],
+  'online-researcher': ['Online Research Associate', 'Research and Fact-Checking Assistant'],
+  transcriptionist: ['Transcription Associate', 'Language Quality Reviewer'],
+  'data-collection-specialist': ['Data Collection Associate', 'Data Validation Assistant'],
+  'image-video-annotator': ['Image and Video Annotation Associate', 'Visual Quality Reviewer'],
+  'virtual-assistant': ['Remote Administrative Assistant', 'Online Operations Coordinator'],
+  other: ['Remote Project Assistant', 'Online Task Coordinator'],
+};
+
+const degreeByRole = {
+  'ai-trainer': 'B.A. in English',
+  'ai-data-annotator': 'B.S. in Information Science',
+  'ai-response-evaluator': 'B.A. in Communications',
+  'search-engine-evaluator': 'B.A. in Communications',
+  'content-moderator': 'B.A. in Sociology',
+  'online-researcher': 'B.A. in English',
+  transcriptionist: 'A.A. in Language Studies',
+  'data-collection-specialist': 'B.S. in Information Science',
+  'image-video-annotator': 'A.A. in Digital Media',
+  'virtual-assistant': 'B.B.A. in Business Administration',
+  other: 'B.A. in Communications',
+};
+
+function createGeneratedBackground(personal, target) {
+  const platform = getPlatform(target.platform);
+  const role = getRole(target.role, target.customRole);
+  const seed = personal.generationSeed || 0;
+  const age = calculateAge(personal.dob);
+  const currentYear = new Date().getUTCFullYear();
+  const birthYear = Number(personal.dob.slice(0, 4));
+  const companies = companyPairs[seed % companyPairs.length];
+  const positions = positionByRole[target.role] || positionByRole.other;
+  const hasExperience = age >= 23;
+  const experience = hasExperience ? [
+    {
+      company: companies[0],
+      position: positions[0],
+      startDate: `Jan ${currentYear - 2}`,
+      endDate: 'Present',
+      location: 'Remote',
+      responsibilities: [
+        `Completed assigned ${role.focus[0]} tasks using detailed written guidelines`,
+        `Documented ${platform.focus[0]} observations and escalated unclear cases`,
+        'Maintained organized records of task decisions and review notes',
+      ],
+      achievements: ['Recognized for consistent attention to detail and dependable task completion'],
+    },
+    {
+      company: companies[1],
+      position: positions[1],
+      startDate: `Jun ${currentYear - 4}`,
+      endDate: `Dec ${currentYear - 2}`,
+      location: 'Remote',
+      responsibilities: [
+        `Supported ${role.focus[1] || role.focus[0]} workflows for remote project teams`,
+        'Checked work for accuracy, consistency, and instruction compliance',
+        'Communicated questions and findings with project coordinators',
+      ],
+      achievements: ['Created a personal checklist that improved review consistency'],
+    },
+  ] : [];
+
+  return {
+    hasExperience,
+    experience,
+    education: {
+      degree: degreeByRole[target.role] || degreeByRole.other,
+      university: ['Northfield State University', 'Cedar Valley College', 'Lakeshore State College'][seed % 3],
+      location: 'United States',
+      graduationYear: String(Math.min(currentYear, birthYear + 22)),
+      highlights: [
+        `Coursework in ${role.focus[0]} and ${role.focus[1] || 'written communication'}`,
+        `Completed a capstone project focused on ${platform.focus[0]}`,
+      ],
+    },
+    certifications: [{
+      name: `${role.label} Foundations`,
+      issuer: seed % 2 ? 'Digital Skills Institute' : 'RemoteWork Academy',
+      year: String(currentYear - 1),
+    }],
+    projects: [{
+      name: `${role.label} Practice Project`,
+      description: `Completed a guided practice project involving ${role.focus.join(', ')}. Documented decisions, checked sources, and reviewed final work for clarity and consistency.`,
+      skills: unique([role.focus[0], platform.focus[0], 'Written communication']).slice(0, 4),
+    }],
+  };
+}
+
 export function getGeneratedSkills(personal, target, generatedBackground) {
   const evidence = getEvidenceSkills(personal, target);
+  if (!generatedBackground) return evidence;
   const platform = getPlatform(target.platform);
   const role = getRole(target.role, target.customRole);
   const jobDescription = target.jobDescription.toLowerCase();
@@ -230,8 +331,8 @@ export function generateLocalProfile({ personal, target = personal.target }) {
   const platform = getPlatform(target.platform);
   const role = getRole(target.role, target.customRole);
   const providedBackground = hasProvidedBackground(personal.background);
-  const background = providedBackground ? personal.background : { hasExperience: false, experience: [], education: null, certifications: [], projects: [] };
-  const generatedBackground = false;
+  const background = providedBackground ? personal.background : createGeneratedBackground(personal, target);
+  const generatedBackground = !providedBackground;
   const skills = getGeneratedSkills(personal, target, generatedBackground);
   const skillPhrase = listSkills(skills);
   const focus = target.jobDescription
@@ -242,14 +343,14 @@ export function generateLocalProfile({ personal, target = personal.target }) {
   let summary;
 
   if (latest) {
-    summary = `${generatedBackground ? 'Sample ' : ''}${role.label} ${generatedBackground ? 'profile' : 'candidate'} with experience as ${latest.position} at ${latest.company}${skillPhrase ? ` and a background in ${skillPhrase}` : ''}. Seeking to apply that experience to ${focus} work through ${platform.label}.`;
+    summary = `${generatedBackground ? 'Fictional ' : ''}${role.label} ${generatedBackground ? 'profile' : 'candidate'} with experience as ${latest.position} at ${latest.company}${skillPhrase ? ` and a background in ${skillPhrase}` : ''}. Seeking to apply that experience to ${focus} work through ${platform.label}.`;
   } else {
     const foundation = [
       education ? education.degree : '',
       skillPhrase ? `transferable skills in ${skillPhrase}` : '',
       background.projects.length ? `hands-on project experience in ${background.projects[0].name}` : '',
     ].filter(Boolean).join(' and ');
-    summary = `Entry-level ${generatedBackground ? 'sample ' : ''}${role.label}${foundation ? ` with ${foundation}` : ''}. Seeking to contribute to ${focus} work through ${platform.label}.`;
+    summary = `Entry-level ${generatedBackground ? 'fictional ' : ''}${role.label}${foundation ? ` with ${foundation}` : ''}. Seeking to contribute to ${focus} work through ${platform.label}.`;
   }
 
   return profileSchema.parse({
