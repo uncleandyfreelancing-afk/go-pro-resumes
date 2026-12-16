@@ -15,11 +15,11 @@ const ResumeDocument = forwardRef(function ResumeDocument({ resume, template = '
 
   return (
     <article ref={ref} className={`resume-document resume-${template}`} aria-label={`${resume.id === 'sample' ? 'Fictional resume illustration' : 'Tailored resume draft'} for ${personal.fullName}`}>
-      <div className="resume-sample-banner">
+      {resume.id === 'sample' && <div className="resume-sample-banner">
         <FlaskConical size={12} strokeWidth={2.2} />
         <strong>{isGeneratedSample ? 'FICTIONAL BACKGROUND' : 'TAILORED DRAFT'}</strong>
         <span>{isGeneratedSample ? 'Fictional background generated for illustration' : 'Platform targeting is not employment history'}</span>
-      </div>
+      </div>}
 
       <header className="resume-header">
         <div className="resume-name-row">

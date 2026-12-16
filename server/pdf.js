@@ -58,6 +58,10 @@ export function createResumePdf({ personal, profile, template = 'modern' }) {
     const locationLabel = typeof profile.location === 'string' ? profile.location : profile.location ? `${profile.location.city}, ${profile.location.state}` : '';
 
     function sampleNotice(continuation = false) {
+      if (generatedBackground) {
+        doc.y = 32;
+        return;
+      }
       doc.roundedRect(MARGIN, 25, CONTENT_WIDTH, 22, 4).fill('#fff3d6');
       doc.fillColor('#775414').font('Helvetica-Bold').fontSize(7.4).text(
         continuation

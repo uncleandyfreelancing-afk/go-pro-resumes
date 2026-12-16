@@ -63,7 +63,8 @@ test('automatic background PDFs include generated sections without the word samp
   const buffer = await createResumePdf({ personal: validPersonal, profile, template: 'modern' });
   const pages = await inspectPdf(buffer);
   const text = pages.map((page) => page.text).join(' ');
-  assert.match(text, /FICTIONAL BACKGROUND/);
+  assert.doesNotMatch(text, /FICTIONAL BACKGROUND —/);
+  assert.match(text, /Fictional background and competencies generated for illustration/);
   assert.match(text, /PROFESSIONAL\s+EXPERIENCE/i);
   assert.match(text, /CERTIFICATIONS/i);
   assert.match(text, /PROJECTS/i);
