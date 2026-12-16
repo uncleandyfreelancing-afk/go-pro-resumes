@@ -1,7 +1,8 @@
 :root {
   font-family: 'DM Sans Variable', 'DM Sans', sans-serif;
   color: #182138;
-  background: #f8f9fc;
+  background: var(--blueprint-pattern), #f8fafc;
+  background-size: var(--blueprint-size);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   --ink: #182138;
@@ -11,6 +12,8 @@
   --lavender: #eeecff;
   --line: #e4e6ee;
   --lime: #c8f169;
+  --blueprint-pattern: linear-gradient(115deg, rgba(255, 255, 255, .72), rgba(255, 255, 255, .18)), linear-gradient(#e4e9f2 1px, transparent 1px), linear-gradient(90deg, #e4e9f2 1px, transparent 1px), repeating-linear-gradient(45deg, rgba(91, 84, 232, .035) 0 1px, transparent 1px 10px);
+  --blueprint-size: 24px 24px, 24px 24px, 24px 24px, auto, auto, auto;
 }
 
 * { box-sizing: border-box; }
@@ -55,7 +58,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #42b883; box-shadow: 0 0 0 4px rgba(66, 184, 131, .12); }
 
 /* Hero */
-.hero-section { position: relative; overflow: hidden; padding: 72px 0 64px; background: radial-gradient(circle at 8% 4%, rgba(222, 219, 255, .55), transparent 31%), radial-gradient(circle at 92% 86%, rgba(223, 244, 232, .45), transparent 26%), #f8f9fc; }
+.hero-section { position: relative; overflow: hidden; padding: 72px 0 64px; background: var(--blueprint-pattern), radial-gradient(circle at 8% 4%, rgba(222, 219, 255, .55), transparent 31%), radial-gradient(circle at 92% 86%, rgba(223, 244, 232, .45), transparent 26%), #f8f9fc; background-size: var(--blueprint-size); }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) 490px; gap: 74px; align-items: center; position: relative; z-index: 2; }
 .hero-orb { position: absolute; border-radius: 50%; filter: blur(1px); pointer-events: none; }
 .orb-one { width: 260px; height: 260px; border: 1px solid rgba(91, 84, 232, .09); left: -150px; top: 110px; box-shadow: 0 0 0 45px rgba(91, 84, 232, .018), 0 0 0 90px rgba(91, 84, 232, .012); }
@@ -344,7 +347,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 .resume-creative .resume-section > h2::before { content: ''; position: absolute; left: 0; top: 1px; width: 6px; height: 6px; border-radius: 1px; background: var(--resume-accent); }
 
 /* Studio */
-.studio-page { min-height: calc(100vh - 76px); background: #f3f4f8; padding-bottom: 30px; }
+.studio-page { min-height: calc(100vh - 76px); background: var(--blueprint-pattern), #f3f4f8; background-size: var(--blueprint-size); padding-bottom: 30px; }
 .studio-header { background: rgba(255, 255, 255, .92); }
 .studio-heading { display: flex; align-items: center; justify-content: space-between; gap: 30px; padding-top: 34px; padding-bottom: 27px; }
 .studio-kicker { display: flex; align-items: center; gap: 8px; color: #6d7588; font-size: 8.5px; font-weight: 800; letter-spacing: 1.4px; }
@@ -446,7 +449,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 @keyframes toast-in { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
 /* Landing page */
-.landing-page { background: #f8f9fc; }
+.landing-page { background: var(--blueprint-pattern), #f8f9fc; background-size: var(--blueprint-size); }
 .landing-header { position: sticky; top: 0; z-index: 50; background: rgba(248, 249, 252, .9); border-bottom: 1px solid rgba(224, 226, 235, .8); backdrop-filter: blur(18px); }
 .landing-login-link { display: inline-flex; align-items: center; gap: 7px; color: #596176; font-size: 12px; font-weight: 700; padding: 10px 0; }
 .landing-login-link:hover { color: var(--indigo); }
@@ -512,7 +515,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 .landing-bottom-cta p { color: #aeb5c7; font-size: 11px; margin: 0; }
 
 /* Authentication */
-.auth-page { min-height: 100vh; display: grid; grid-template-columns: minmax(360px, 1fr) minmax(0, 1fr); background: #f8f9fc; }
+.auth-page { min-height: 100vh; display: grid; grid-template-columns: minmax(360px, 1fr) minmax(0, 1fr); background: var(--blueprint-pattern), #f8f9fc; background-size: var(--blueprint-size); }
 .auth-panel { position: relative; overflow: hidden; display: flex; flex-direction: column; min-width: 0; padding: 35px 44px; background: radial-gradient(circle at 90% 10%, rgba(105, 96, 232, .28), transparent 35%), radial-gradient(circle at 5% 90%, rgba(200, 241, 105, .07), transparent 30%), #202944; color: white; }
 .auth-panel::after { content: ''; position: absolute; width: 300px; height: 300px; right: -180px; bottom: 8%; border: 1px solid rgba(255, 255, 255, .05); border-radius: 50%; box-shadow: 0 0 0 50px rgba(255, 255, 255, .015), 0 0 0 100px rgba(255, 255, 255, .01); }
 .auth-brand { position: relative; z-index: 1; color: white; align-self: flex-start; }
@@ -529,7 +532,7 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 .auth-benefits p { color: #9fa8bc; font-size: 10px; line-height: 1.55; margin: 0; }
 .auth-panel-footer { position: relative; z-index: 1; display: flex; align-items: flex-start; gap: 9px; padding-top: 20px; border-top: 1px solid rgba(255, 255, 255, .1); color: #98a2b8; font-size: 8.5px; line-height: 1.6; }
 .auth-panel-footer svg { color: var(--lime); flex-shrink: 0; }
-.auth-form-side { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; padding: 70px 30px 40px; }
+.auth-form-side { position: relative; display: flex; align-items: center; justify-content: center; min-width: 0; padding: 70px 30px 40px; background: var(--blueprint-pattern), #f8f9fc; background-size: var(--blueprint-size); }
 .auth-back-link { position: absolute; top: 28px; right: 34px; display: inline-flex; align-items: center; gap: 6px; color: #737b8e; font-size: 10px; font-weight: 700; }
 .auth-back-link:hover { color: var(--indigo); }
 .auth-card { flex: 0 1 440px; width: 100%; max-width: 440px; min-width: 0; padding: 29px; background: white; border: 1px solid #e1e4eb; border-radius: 20px; box-shadow: 0 20px 60px rgba(31, 37, 65, .09); }
