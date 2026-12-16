@@ -33,6 +33,8 @@ button:focus-visible, input:focus-visible, a:focus-visible { outline: 3px solid 
 .wide-shell { width: min(1400px, calc(100% - 64px)); }
 .eyebrow { display: inline-flex; align-items: center; gap: 7px; color: var(--indigo); font-size: 10px; font-weight: 800; letter-spacing: 1.6px; line-height: 1.4; }
 
+.form-icon:empty, .career-path-icon:empty, .benefit-icon:empty, .step-icon:empty, .landing-feature-icon:empty, .sample-info-icon:empty, .success-icon:empty, .large-spinner:empty, .auth-benefits > div > span:empty, .decoration-check:empty { display: none; }
+
 /* Navigation */
 .site-header { position: sticky; top: 0; z-index: 50; background: rgba(248, 249, 252, .88); border-bottom: 1px solid rgba(224, 226, 235, .8); backdrop-filter: blur(18px); }
 .navbar { height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }

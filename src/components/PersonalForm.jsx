@@ -1,14 +1,30 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, CalendarDays, Linkedin, LockKeyhole, Mail, MapPin, Phone, Sparkles, UserRound } from 'lucide-react';
 import ApplicationFields from './ApplicationFields.jsx';
-
 export const emptyForm = {
-  fullName: '', dob: '', phone: '', email: '', linkedin: '', location: '',
-  skills: { core: [], technical: [], tools: [] },
-  platforms: [], role: 'ai-trainer', customRole: '', jobDescription: '',
-  background: { hasExperience: false, experience: [], education: null, certifications: [], projects: [] },
+  fullName: '',
+  dob: '',
+  phone: '',
+  email: '',
+  linkedin: '',
+  location: '',
+  skills: {
+    core: [],
+    technical: [],
+    tools: []
+  },
+  platforms: [],
+  role: 'ai-trainer',
+  customRole: '',
+  jobDescription: '',
+  background: {
+    hasExperience: false,
+    experience: [],
+    education: null,
+    certifications: [],
+    projects: []
+  }
 };
-
 function validate(values) {
   const errors = {};
   if (values.fullName.trim().length < 2) errors.fullName = 'Enter your full name.';
@@ -18,11 +34,11 @@ function validate(values) {
     const birth = new Date(`${values.dob}T00:00:00`);
     const now = new Date();
     let age = now.getFullYear() - birth.getFullYear();
-    if (now.getMonth() < birth.getMonth() || (now.getMonth() === birth.getMonth() && now.getDate() < birth.getDate())) age -= 1;
+    if (now.getMonth() < birth.getMonth() || now.getMonth() === birth.getMonth() && now.getDate() < birth.getDate()) age -= 1;
     if (Number.isNaN(birth.getTime()) || age < 16 || age > 100) errors.dob = 'Enter a valid date (ages 16–100).';
   }
   const digits = values.phone.replace(/\D/g, '');
-  if (!(digits.length === 10 || (digits.length === 11 && digits.startsWith('1')))) errors.phone = 'Enter a valid 10-digit US phone number.';
+  if (!(digits.length === 10 || digits.length === 11 && digits.startsWith('1'))) errors.phone = 'Enter a valid 10-digit US phone number.';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) errors.email = 'Enter a valid email address.';
   if (values.linkedin.trim()) {
     try {
@@ -36,10 +52,16 @@ function validate(values) {
   if (values.role === 'other' && values.customRole.trim().length < 2) errors.customRole = 'Enter the remote role you are targeting.';
   return errors;
 }
-
-function Field({ id, label, icon: Icon, error, hint, className = '', ...inputProps }) {
-  return (
-    <div className={`form-field ${className} ${error ? 'has-error' : ''}`}>
+function Field({
+  id,
+  label,
+  icon: Icon,
+  error,
+  hint,
+  className = '',
+  ...inputProps
+}) {
+  return <div className={`form-field ${className} ${error ? 'has-error' : ''}`}>
       <div className="field-label-row">
         <label htmlFor={id}>{label}</label>
         {hint && <span>{hint}</span>}
@@ -49,45 +71,60 @@ function Field({ id, label, icon: Icon, error, hint, className = '', ...inputPro
         <input id={id} name={id} aria-invalid={Boolean(error)} aria-describedby={error ? `${id}-error` : undefined} {...inputProps} />
       </div>
       {error && <p className="field-error" id={`${id}-error`}>{error}</p>}
-    </div>
-  );
+    </div>;
 }
-
-export default function PersonalForm({ values, onChange, onSubmit, loading, serverErrors }) {
+export default function PersonalForm({
+  values,
+  onChange,
+  onSubmit,
+  loading,
+  serverErrors
+}) {
   const [localErrors, setLocalErrors] = useState({});
   const [activeTab, setActiveTab] = useState('personal');
-  const errors = { ...localErrors, ...serverErrors };
-  const applicationValues = { ...values, platforms: values.platforms || [], role: values.role || 'ai-trainer', customRole: values.customRole || '', jobDescription: values.jobDescription || '' };
-
+  const errors = {
+    ...localErrors,
+    ...serverErrors
+  };
+  const applicationValues = {
+    ...values,
+    platforms: values.platforms || [],
+    role: values.role || 'ai-trainer',
+    customRole: values.customRole || '',
+    jobDescription: values.jobDescription || ''
+  };
   useEffect(() => {
     if (serverErrors.platforms || serverErrors.customRole || serverErrors.jobDescription) setActiveTab('application');
   }, [serverErrors]);
-
   async function handleSubmit(event) {
     event.preventDefault();
     const nextErrors = validate(values);
     setLocalErrors(nextErrors);
     if (Object.keys(nextErrors).length) {
-      if (nextErrors.platforms || nextErrors.customRole) setActiveTab('application');
-      else setActiveTab('personal');
+      if (nextErrors.platforms || nextErrors.customRole) setActiveTab('application');else setActiveTab('personal');
       return;
     }
     await onSubmit();
   }
-
   function update(event) {
-    onChange({ ...values, [event.target.name]: event.target.value });
-    if (localErrors[event.target.name]) setLocalErrors({ ...localErrors, [event.target.name]: undefined });
+    onChange({
+      ...values,
+      [event.target.name]: event.target.value
+    });
+    if (localErrors[event.target.name]) setLocalErrors({
+      ...localErrors,
+      [event.target.name]: undefined
+    });
   }
-
   function updateApplication(field, value) {
-    onChange({ ...values, [field]: value });
+    onChange({
+      ...values,
+      [field]: value
+    });
   }
-
-  return (
-    <form className="personal-form-card" onSubmit={handleSubmit} noValidate>
+  return <form className="personal-form-card" onSubmit={handleSubmit} noValidate>
       <div className="form-card-heading">
-        <div className="form-icon"><Sparkles size={20} /></div>
+        <div className="form-icon"></div>
         <div>
           <span className="eyebrow">START WITH THE ESSENTIALS</span>
           <h2>Tell us about you.</h2>
@@ -120,11 +157,10 @@ export default function PersonalForm({ values, onChange, onSubmit, loading, serv
 
       {errors.form && <div className="form-error-banner" role="alert">{errors.form}</div>}
       <button className="generate-button" type="submit" disabled={loading}>
-        {loading ? <span className="spinner" /> : <Sparkles size={18} />}
+        {loading ? <span className="spinner" /> : null}
         <span>{loading ? 'Creating your sample…' : 'Generate Resume'}</span>
-        {!loading && <ArrowRight size={18} />}
+        {!loading && null}
       </button>
-      <div className="form-privacy"><LockKeyhole size={13} /><span>Encrypted at rest. Automatically deleted after 24 hours.</span></div>
-    </form>
-  );
+      <div className="form-privacy"><span>Encrypted at rest. Automatically deleted after 24 hours.</span></div>
+    </form>;
 }

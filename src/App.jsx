@@ -4,18 +4,20 @@ import { AuthProvider } from './auth.jsx';
 import LandingPage from './components/LandingPage.jsx';
 import AuthPage from './components/AuthPage.jsx';
 import GeneratorApp from './GeneratorApp.jsx';
-
 function RouteScroll() {
-  const { pathname } = useLocation();
+  const {
+    pathname
+  } = useLocation();
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    window.scrollTo({
+      top: 0,
+      behavior: 'instant'
+    });
   }, [pathname]);
   return null;
 }
-
 export default function App() {
-  return (
-    <BrowserRouter>
+  return <BrowserRouter>
       <AuthProvider>
         <RouteScroll />
         <Routes>
@@ -25,6 +27,5 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>
-    </BrowserRouter>
-  );
+    </BrowserRouter>;
 }

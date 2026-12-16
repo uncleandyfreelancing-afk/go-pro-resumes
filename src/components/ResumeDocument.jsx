@@ -1,22 +1,30 @@
 import { forwardRef } from 'react';
 import { Mail, Phone, Linkedin, MapPin, FlaskConical } from 'lucide-react';
 import { platformLabel, roleLabel } from '../platforms.js';
-
-const ResumeDocument = forwardRef(function ResumeDocument({ resume, template = 'modern' }, ref) {
-  const { personal, profile } = resume;
+const ResumeDocument = forwardRef(function ResumeDocument({
+  resume,
+  template = 'modern'
+}, ref) {
+  const {
+    personal,
+    profile
+  } = resume;
   const linkedinLabel = personal.linkedin?.replace(/^https?:\/\/(www\.)?/, '');
-  const userSkills = { core: [], technical: [], tools: [], ...personal.skills };
-  const hasUserSkills = Object.values(userSkills).some((list) => list.length > 0);
+  const userSkills = {
+    core: [],
+    technical: [],
+    tools: [],
+    ...personal.skills
+  };
+  const hasUserSkills = Object.values(userSkills).some(list => list.length > 0);
   const target = personal.target;
   const locationLabel = typeof profile.location === 'string' ? profile.location : profile.location ? `${profile.location.city}, ${profile.location.state}` : '';
   const projects = profile.projects || [];
-  const hasGeneratedSkills = Object.values(profile.skills).some((list) => list.length > 0);
+  const hasGeneratedSkills = Object.values(profile.skills).some(list => list.length > 0);
   const isGeneratedSample = resume.id === 'sample' || profile.generatedBackground;
-
-  return (
-    <article ref={ref} className={`resume-document resume-${template}`} aria-label={`${resume.id === 'sample' ? 'Fictional resume illustration' : 'Tailored resume draft'} for ${personal.fullName}`}>
+  return <article ref={ref} className={`resume-document resume-${template}`} aria-label={`${resume.id === 'sample' ? 'Fictional resume illustration' : 'Tailored resume draft'} for ${personal.fullName}`}>
       {resume.id === 'sample' && <div className="resume-sample-banner">
-        <FlaskConical size={12} strokeWidth={2.2} />
+        
         <strong>{isGeneratedSample ? 'FICTIONAL BACKGROUND' : 'TAILORED DRAFT'}</strong>
         <span>{isGeneratedSample ? 'Fictional background generated for illustration' : 'Platform targeting is not employment history'}</span>
       </div>}
@@ -53,9 +61,9 @@ const ResumeDocument = forwardRef(function ResumeDocument({ resume, template = '
           <h2>Professional Experience</h2>
           <div className="resume-jobs">
             {profile.experience.map((job, index) => {
-              const jobAchievements = job.achievements || (job.achievement ? [job.achievement] : []);
-              const period = [job.startDate, job.endDate].filter(Boolean).join(' — ');
-              return <div className="resume-job" key={`${job.company}-${job.startDate}-${index}`}>
+            const jobAchievements = job.achievements || (job.achievement ? [job.achievement] : []);
+            const period = [job.startDate, job.endDate].filter(Boolean).join(' — ');
+            return <div className="resume-job" key={`${job.company}-${job.startDate}-${index}`}>
                 <div className="resume-job-heading">
                   <div>
                     <h3>{job.position}</h3>
@@ -68,7 +76,7 @@ const ResumeDocument = forwardRef(function ResumeDocument({ resume, template = '
                   {jobAchievements.map((item, itemIndex) => <li className="resume-achievement" key={`${item}-${itemIndex}`}><strong>Key achievement:</strong> {item}</li>)}
                 </ul>
               </div>;
-            })}
+          })}
           </div>
         </section>}
 
@@ -118,13 +126,11 @@ const ResumeDocument = forwardRef(function ResumeDocument({ resume, template = '
         {profile.certifications.length > 0 && <section className="resume-section">
           <h2>Certifications</h2>
           <div className="resume-certifications">
-            {profile.certifications.map((certification, index) => (
-              <div key={`${certification.name}-${index}`}>
+            {profile.certifications.map((certification, index) => <div key={`${certification.name}-${index}`}>
                 <h3>{certification.name}</h3>
                 <p>{certification.issuer}</p>
                 {certification.year && <span>{certification.year}</span>}
-              </div>
-            ))}
+              </div>)}
           </div>
         </section>}
       </main>
@@ -133,8 +139,6 @@ const ResumeDocument = forwardRef(function ResumeDocument({ resume, template = '
         <span>{resume.id === 'sample' ? 'Fully fictional example. All contact and career details are invented.' : isGeneratedSample ? 'Fictional background and competencies generated for illustration; contact details came from your form.' : 'Tailored draft. User-provided background only; platform targeting does not imply employment or qualifications.'}</span>
         <span>US LETTER</span>
       </footer>
-    </article>
-  );
+    </article>;
 });
-
 export default ResumeDocument;

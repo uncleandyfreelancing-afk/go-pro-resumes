@@ -1,15 +1,14 @@
 import { Check } from 'lucide-react';
-
-export default function TemplateThumbnail({ template, selected, onClick, compact = false }) {
-  return (
-    <button
-      type="button"
-      className={`template-option ${selected ? 'is-selected' : ''} ${compact ? 'is-compact' : ''}`}
-      onClick={onClick}
-      aria-pressed={selected}
-      aria-label={`Use ${template.name} template`}
-    >
-      <span className={`template-thumbnail thumbnail-${template.id}`} style={{ '--template-color': template.color }} aria-hidden="true">
+export default function TemplateThumbnail({
+  template,
+  selected,
+  onClick,
+  compact = false
+}) {
+  return <button type="button" className={`template-option ${selected ? 'is-selected' : ''} ${compact ? 'is-compact' : ''}`} onClick={onClick} aria-pressed={selected} aria-label={`Use ${template.name} template`}>
+      <span className={`template-thumbnail thumbnail-${template.id}`} style={{
+      '--template-color': template.color
+    }} aria-hidden="true">
         <span className="thumb-sample-line" />
         <span className="thumb-name" />
         <span className="thumb-contact" />
@@ -25,6 +24,5 @@ export default function TemplateThumbnail({ template, selected, onClick, compact
         {!compact && <small>{template.description}</small>}
       </span>
       <span className="template-check"><Check size={12} strokeWidth={3} /></span>
-    </button>
-  );
+    </button>;
 }
