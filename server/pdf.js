@@ -11,12 +11,12 @@ export const templateNames = {
 };
 
 const styles = {
-  modern: { accent: '#5b54e8', ink: '#17213a', muted: '#5f687a', name: 'Helvetica-Bold', body: 'Helvetica', section: 'Helvetica-Bold', size: 9.4 },
-  corporate: { accent: '#174a7c', ink: '#172b3d', muted: '#5b6670', name: 'Helvetica-Bold', body: 'Helvetica', section: 'Helvetica-Bold', size: 9.4 },
-  minimalist: { accent: '#343434', ink: '#202020', muted: '#6d6d6d', name: 'Helvetica', body: 'Helvetica', section: 'Helvetica-Bold', size: 9.5 },
-  executive: { accent: '#8b6b3d', ink: '#202b38', muted: '#62666c', name: 'Times-Bold', body: 'Times-Roman', section: 'Times-Bold', size: 10.2 },
-  technical: { accent: '#087f8c', ink: '#18333a', muted: '#5d6d72', name: 'Helvetica-Bold', body: 'Helvetica', section: 'Courier-Bold', size: 9.2 },
-  creative: { accent: '#7b4ab5', ink: '#2e2338', muted: '#6f6575', name: 'Helvetica-Bold', body: 'Helvetica', section: 'Helvetica-Bold', size: 9.4 },
+  modern: { accent: '#0a2e44', ink: '#0a2e44', muted: '#52656d', name: 'Helvetica-Bold', body: 'Helvetica', section: 'Helvetica-Bold', size: 9.4 },
+  corporate: { accent: '#173a33', ink: '#172b3d', muted: '#5b6670', name: 'Helvetica-Bold', body: 'Helvetica', section: 'Helvetica-Bold', size: 9.4 },
+  minimalist: { accent: '#0a2e44', ink: '#202020', muted: '#6d6d6d', name: 'Helvetica', body: 'Helvetica', section: 'Helvetica-Bold', size: 9.5 },
+  executive: { accent: '#173a33', ink: '#202b38', muted: '#62666c', name: 'Times-Bold', body: 'Times-Roman', section: 'Times-Bold', size: 10.2 },
+  technical: { accent: '#173a33', ink: '#18333a', muted: '#5d6d72', name: 'Helvetica-Bold', body: 'Helvetica', section: 'Courier-Bold', size: 9.2 },
+  creative: { accent: '#173a33', ink: '#2e2338', muted: '#6f6575', name: 'Helvetica-Bold', body: 'Helvetica', section: 'Helvetica-Bold', size: 9.4 },
 };
 
 const PAGE_WIDTH = 612;

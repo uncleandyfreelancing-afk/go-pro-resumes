@@ -49,10 +49,10 @@ export const sampleResume = {
 };
 
 export const templates = [
-  { id: 'modern', name: 'Modern Professional', description: 'Polished and versatile', color: '#5b54e8' },
-  { id: 'corporate', name: 'Corporate', description: 'Structured and established', color: '#174a7c' },
-  { id: 'minimalist', name: 'Minimalist', description: 'Clean and understated', color: '#343434' },
-  { id: 'executive', name: 'Executive', description: 'Refined and authoritative', color: '#8b6b3d' },
-  { id: 'technical', name: 'Technical', description: 'Precise and skill-forward', color: '#087f8c' },
-  { id: 'creative', name: 'Creative', description: 'Distinctive and expressive', color: '#7b4ab5' },
+  { id: 'modern', name: 'Modern Professional', description: 'Polished and versatile', color: '#0a2e44' },
+  { id: 'corporate', name: 'Corporate', description: 'Structured and established', color: '#173a33' },
+  { id: 'minimalist', name: 'Minimalist', description: 'Clean and understated', color: '#52656d' },
+  { id: 'executive', name: 'Executive', description: 'Refined and authoritative', color: '#173a33' },
+  { id: 'technical', name: 'Technical', description: 'Precise and skill-forward', color: '#173a33' },
+  { id: 'creative', name: 'Creative', description: 'Distinctive and expressive', color: '#173a33' },
 ];
