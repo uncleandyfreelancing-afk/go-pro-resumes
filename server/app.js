@@ -179,7 +179,12 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
       const gateway = await gatewayResponse.json().catch(() => ({}));
       if (!gatewayResponse.ok || gateway.success !== true || !gateway.reference) {
         await store.updatePayment(paymentId, { status: 'failed' });
-        return res.status(502).json({ error: 'Could not start the M-Pesa payment. Check the number and try again.' });
+        const providerMessage = [gateway.error_message, gateway.message, gateway.error, gateway.detail]
+          .find((value) => typeof value === 'string' && value.trim());
+        const safeMessage = providerMessage
+          ? providerMessage.replace(/[\r\n\t]+/g, ' ').replace(/(?:Basic\s+)?[A-Za-z0-9+/=_-]{28,}/g, '[redacted]').slice(0, 180)
+          : '';
+        return res.status(502).json({ error: safeMessage ? `PayHero could not start the payment: ${safeMessage}` : 'PayHero did not accept the payment request. Check the M-Pesa number, channel, and PayHero account settings.' });
       }
       await store.updatePayment(paymentId, { gatewayReference: String(gateway.reference), status: 'pending' });
       res.status(201).json({ paymentId, amount: expectedAmount, status: 'pending', message: 'Check your phone and enter your M-Pesa PIN to pay.' });
