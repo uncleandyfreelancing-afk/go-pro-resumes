@@ -129,7 +129,7 @@ export default function PersonalForm({
         <div>
           <span className="eyebrow">START WITH THE ESSENTIALS</span>
           <h2>Tell us about you.</h2>
-          <p>Your details and target platforms. Pay KSh {PRICE_PER_RESUME} per resume to generate.</p>
+          <p>{PRICE_PER_RESUME === 0 ? 'Free test mode is on. Use your real details to review the resume.' : `Your details and target platforms. Pay KSh ${PRICE_PER_RESUME} per resume to generate.`}</p>
         </div>
       </div>
 
@@ -159,9 +159,9 @@ export default function PersonalForm({
       {errors.form && <div className="form-error-banner" role="alert">{errors.form}</div>}
       <button className="generate-button" type="submit" disabled={loading}>
         {loading ? <span className="spinner" /> : null}
-        <span>{loading ? 'Waiting for M-Pesa…' : `Pay KSh ${PRICE_PER_RESUME * (values.platforms?.length || 0)} & Generate`}</span>
+        <span>{loading ? (PRICE_PER_RESUME === 0 ? 'Generating your resume…' : 'Waiting for M-Pesa…') : PRICE_PER_RESUME === 0 ? 'Generate Resume (Free)' : `Pay KSh ${PRICE_PER_RESUME * (values.platforms?.length || 0)} & Generate`}</span>
         {!loading && null}
       </button>
-      <div className="form-privacy"><span>M-Pesa payment is confirmed before your resume is generated.</span></div>
+      <div className="form-privacy"><span>{PRICE_PER_RESUME === 0 ? 'Temporary free test mode — no M-Pesa charge will be made.' : 'M-Pesa payment is confirmed before your resume is generated.'}</span></div>
     </form>;
 }

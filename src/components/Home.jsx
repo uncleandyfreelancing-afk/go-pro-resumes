@@ -42,7 +42,7 @@ export default function Home({
               <div className="career-path-icon"></div>
               <div>
                 <strong>One form. 62 remote-work platforms.</strong>
-                <p>KSh {PRICE_PER_RESUME} per resume. Each selected platform gets its own tailored version.</p>
+                <p>{PRICE_PER_RESUME === 0 ? 'Free test mode is on so you can review the resume output.' : `KSh ${PRICE_PER_RESUME} per resume. Each selected platform gets its own tailored version.`}</p>
                 <div className="profession-chips"><span>Outlier</span><span>Appen</span><span>DataAnnotation</span><span>+59 more</span></div>
               </div>
             </div>

@@ -120,8 +120,21 @@ export default function GeneratorApp() {
       behavior: 'instant'
     });
   }
+  async function handleFreeGenerate() {
+    setGenerating(true);
+    try {
+      const data = await responseJson(await fetch('/api/resumes', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form)
+      }));
+      const variants = data.resumes || [data.resume];
+      setResumeVariants(variants); setResume(variants[0]); setTemplate(variants[0].template || 'modern'); setView('studio'); scrollTop();
+    } catch (error) {
+      setErrors(error.fields || { form: error.message || 'Unable to generate the resume. Please try again.' });
+    } finally { setGenerating(false); }
+  }
   function handleGenerate() {
     setErrors({});
+    if (PRICE_PER_RESUME === 0) { handleFreeGenerate(); return; }
     if (sessionStorage.getItem('pendingResumePayment')) { handlePaymentConfirm(); return; }
     setPaymentPhoneError('');
     setPaymentModal(true);

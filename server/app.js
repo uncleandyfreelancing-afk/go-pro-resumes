@@ -13,7 +13,9 @@ import { ResumeStore } from './store.js';
 import { VercelBlobStore } from './blob-store.js';
 import { clearedSessionCookie, createSessionToken, getSessionUser, hashPassword, sessionCookie, verifyPassword } from './auth.js';
 
-const PRICE_PER_RESUME = Number.isInteger(Number(process.env.RESUME_PRICE_KES)) && Number(process.env.RESUME_PRICE_KES) > 0 ? Number(process.env.RESUME_PRICE_KES) : 300;
+const priceSetting = process.env.RESUME_PRICE_KES;
+const configuredPrice = priceSetting === undefined ? 300 : Number(priceSetting);
+const PRICE_PER_RESUME = Number.isInteger(configuredPrice) && configuredPrice >= 0 ? configuredPrice : 300;
 const idSchema = z.string().uuid();
 const paymentIdSchema = z.string().uuid();
 function validPaymentId(req, res, next) { if (!paymentIdSchema.safeParse(req.params.id).success) return res.status(404).json({ error: 'Payment session not found.' }); next(); }
@@ -153,6 +155,7 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
 
   app.post('/api/payments/start', generationLimiter, async (req, res, next) => {
     try {
+      if (PRICE_PER_RESUME === 0) return res.status(409).json({ error: 'Checkout is disabled while free test mode is active.' });
       const parsed = generationInputSchema.safeParse(req.body?.personal);
       if (!parsed.success) return res.status(400).json({ error: 'Please check the highlighted fields.', fields: validationFields(parsed.error) });
       const paymentPhone = normalizeKenyanPaymentPhone(req.body?.paymentPhone);
@@ -245,8 +248,20 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
     } catch (error) { next(error); }
   });
 
-  app.post('/api/resumes', generationLimiter, (_req, res) => {
-    res.status(402).json({ error: `Resume generation requires confirmed payment of KSh ${PRICE_PER_RESUME} per resume.` });
+  app.post('/api/resumes', generationLimiter, async (req, res, next) => {
+    if (PRICE_PER_RESUME !== 0) return res.status(402).json({ error: `Resume generation requires confirmed payment of KSh ${PRICE_PER_RESUME} per resume.` });
+    try {
+      const parsed = generationInputSchema.safeParse(req.body);
+      if (!parsed.success) return res.status(400).json({ error: 'Please check the highlighted fields.', fields: validationFields(parsed.error) });
+      const resumes = [];
+      for (const platform of parsed.data.platforms) {
+        const target = { platform, role: parsed.data.role, customRole: parsed.data.customRole, jobDescription: parsed.data.jobDescription };
+        const personal = { ...parsed.data, target };
+        const { profile, generationMode } = await generateProfile({ personal, target });
+        resumes.push(publicResume(await store.create({ personal, profile, generationMode })));
+      }
+      res.status(201).json({ resume: resumes[0], resumes });
+    } catch (error) { next(error); }
   });
 
   app.post('/api/resumes/:id/regenerate', validId, generationLimiter, async (req, res, next) => {
