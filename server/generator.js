@@ -313,17 +313,16 @@ export function generateLocalProfile({ personal, target = personal.target }) {
   const latest = background.hasExperience ? background.experience[0] : null;
   const education = background.education;
   let summary;
-  const summaryTitle = generatedBackground ? `Fictional ${role.label}` : role.label;
 
   if (latest) {
-    summary = `${summaryTitle} with experience as ${latest.position} at ${latest.company}${skillPhrase ? ` and a background in ${skillPhrase}` : ''}. Seeking to apply that experience to ${focus} work through ${platform.label}.`;
+    summary = `${role.label} with experience as ${latest.position} at ${latest.company}${skillPhrase ? ` and a background in ${skillPhrase}` : ''}. Seeking to apply that experience to ${focus} work through ${platform.label}.`;
   } else {
     const foundation = [
       education ? education.degree : '',
       skillPhrase ? `transferable skills in ${skillPhrase}` : '',
       background.projects.length ? `hands-on project experience in ${background.projects[0].name}` : '',
     ].filter(Boolean).join(' and ');
-    summary = `${generatedBackground ? '' : 'Entry-level '}${summaryTitle}${foundation ? ` with ${foundation}` : ''}. Seeking to contribute to ${focus} work through ${platform.label}.`;
+    summary = `${generatedBackground ? '' : 'Entry-level '}${role.label}${foundation ? ` with ${foundation}` : ''}. Seeking to contribute to ${focus} work through ${platform.label}.`;
   }
 
   return profileSchema.parse({
