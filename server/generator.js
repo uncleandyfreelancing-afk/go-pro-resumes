@@ -233,10 +233,41 @@ const degreeByRole = {
   other: 'B.A. in Communications',
 };
 
-function createGeneratedBackground() {
-  // Never invent employers, education, credentials, dates, or project history.
-  // When no background is supplied, generate a truthful entry-level draft.
-  return { hasExperience: false, experience: [], education: null, certifications: [], projects: [] };
+function createGeneratedBackground(personal, target) {
+  // This mode is for fictional demos and resume-layout testing only. Generated claims
+  // are conspicuously marked as demo content in the resume UI and must not be presented as real credentials.
+  const role = getRole(target.role, target.customRole);
+  const positions = positionByRole[target.role] || positionByRole.other;
+  const seed = Number(personal.generationSeed || 0);
+  const companies = companyPairs[(target.role.length + target.platform.length + seed) % companyPairs.length];
+  const focus = role.focus.slice(0, 3);
+  const responsibilitiesByRole = {
+    'ai-trainer': ['Reviewed AI-generated answers for relevance, clarity, and factual consistency.', 'Compared alternative responses against written quality guidelines.', 'Recorded concise evidence-based feedback for content improvement.'],
+    'ai-data-annotator': ['Applied labeling guidelines consistently across text and data examples.', 'Checked annotation batches for missing labels and taxonomy mismatches.', 'Escalated ambiguous cases with clear supporting notes.'],
+    'ai-response-evaluator': ['Rated generated responses for accuracy, helpfulness, and instruction following.', 'Compared response pairs using a structured evaluation rubric.', 'Documented recurring quality issues for review.'],
+    'search-engine-evaluator': ['Reviewed search results for intent match, usefulness, and quality.', 'Applied rating guidelines to varied query types.', 'Summarized result-quality patterns for project leads.'],
+    'content-moderator': ['Reviewed user-submitted content against documented policy criteria.', 'Applied consistent actions to clear-cut policy cases.', 'Escalated sensitive or ambiguous content for secondary review.'],
+    'online-researcher': ['Located and cross-checked information using multiple sources.', 'Summarized findings in concise, organized research notes.', 'Tracked source links and flagged conflicting information.'],
+    transcriptionist: ['Prepared accurate transcripts from varied audio recordings.', 'Applied speaker labels and formatting conventions consistently.', 'Reviewed transcripts for omissions, spelling, and punctuation.'],
+    'data-collection-specialist': ['Collected structured records using defined inclusion rules.', 'Validated entries for completeness and formatting consistency.', 'Maintained clear notes on exceptions and source quality.'],
+    'image-video-annotator': ['Applied image and video labels using project taxonomies.', 'Reviewed bounding, tagging, and timestamp details for consistency.', 'Flagged unclear visual examples for adjudication.'],
+    'virtual-assistant': ['Organized digital documents, schedules, and task lists.', 'Prepared clear written updates and tracked follow-up actions.', 'Supported routine online research and administrative workflows.'],
+    other: ['Completed structured remote project tasks using written guidelines.', 'Maintained accurate records and communicated task progress.', 'Reviewed work for completeness before submission.'],
+  };
+  const responsibilities = responsibilitiesByRole[target.role] || responsibilitiesByRole.other;
+  const year = new Date().getUTCFullYear();
+  const startYear = year - 3 - (seed % 3);
+  const skills = getGeneratedSkills(personal, target, true);
+  return {
+    hasExperience: true,
+    experience: [
+      { company: companies[0], position: positions[0], startDate: `Jan ${startYear}`, endDate: 'Present', location: personal.location || 'Remote', responsibilities, achievements: [`Completed 300+ role-related review tasks while following documented quality guidelines.`, `Maintained consistent work quality across recurring project batches.`] },
+      { company: companies[1], position: positions[1], startDate: `Jun ${startYear - 2}`, endDate: `Dec ${startYear - 1}`, location: 'Remote', responsibilities: responsibilities.slice().reverse(), achievements: ['Delivered organized task notes and met project deadlines across multiple assignments.'] },
+    ],
+    education: { degree: degreeByRole[target.role] || degreeByRole.other, university: 'Northstar Online Learning Institute (Demo)', location: 'Online', graduationYear: String(startYear - 1), highlights: focus.map((item) => `Coursework included ${item.toLowerCase()} (demo content).`).slice(0, 3) },
+    certifications: [{ name: `${role.label} Foundations (Demo)`, issuer: 'Go Pro Resumes Demo Lab', year: String(year) }],
+    projects: [{ name: `${role.label} Quality Review Portfolio (Demo)`, description: `A fictional practice portfolio demonstrating ${focus.join(', ').toLowerCase() || 'role-related'} workflows through sample tasks, structured quality checks, and concise written review notes. This entry is generated for product demonstration only.`, skills: skills.technical.slice(0, 3) }],
+  };
 }
 
 export function getGeneratedSkills(personal, target, generatedBackground) {
@@ -272,8 +303,8 @@ export function generateLocalProfile({ personal, target = personal.target }) {
   const platform = getPlatform(target.platform);
   const role = getRole(target.role, target.customRole);
   const providedBackground = hasProvidedBackground(personal.background);
+  const generatedBackground = !providedBackground;
   const background = providedBackground ? personal.background : createGeneratedBackground(personal, target);
-  const generatedBackground = false;
   const skills = getGeneratedSkills(personal, target, generatedBackground);
   const skillPhrase = listSkills(skills);
   const focus = target.jobDescription
@@ -282,16 +313,17 @@ export function generateLocalProfile({ personal, target = personal.target }) {
   const latest = background.hasExperience ? background.experience[0] : null;
   const education = background.education;
   let summary;
+  const summaryTitle = generatedBackground ? `Fictional ${role.label}` : role.label;
 
   if (latest) {
-    summary = `${role.label} with experience as ${latest.position} at ${latest.company}${skillPhrase ? ` and a background in ${skillPhrase}` : ''}. Seeking to apply that experience to ${focus} work through ${platform.label}.`;
+    summary = `${summaryTitle} with experience as ${latest.position} at ${latest.company}${skillPhrase ? ` and a background in ${skillPhrase}` : ''}. Seeking to apply that experience to ${focus} work through ${platform.label}.`;
   } else {
     const foundation = [
       education ? education.degree : '',
       skillPhrase ? `transferable skills in ${skillPhrase}` : '',
       background.projects.length ? `hands-on project experience in ${background.projects[0].name}` : '',
     ].filter(Boolean).join(' and ');
-    summary = `Entry-level ${role.label}${foundation ? ` with ${foundation}` : ''}. Seeking to contribute to ${focus} work through ${platform.label}.`;
+    summary = `${generatedBackground ? '' : 'Entry-level '}${summaryTitle}${foundation ? ` with ${foundation}` : ''}. Seeking to contribute to ${focus} work through ${platform.label}.`;
   }
 
   return profileSchema.parse({
@@ -304,7 +336,7 @@ export function generateLocalProfile({ personal, target = personal.target }) {
     skills,
     certifications: background.certifications,
     projects: background.projects,
-    generatedBackground: false,
+    generatedBackground,
     achievements: background.hasExperience ? background.experience.flatMap((job) => job.achievements).slice(0, 4) : [],
   });
 }

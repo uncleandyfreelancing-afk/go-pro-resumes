@@ -32,7 +32,7 @@ export default function Home({
           <div className="hero-copy">
             <div className="hero-badge"><span>AI-POWERED RESUME SAMPLE STUDIO</span><span className="badge-dot" /><span>US EDITION</span></div>
             <h1>Create Your <span>Professional Resume</span> in Seconds.</h1>
-            <p className="hero-description">Turn your details into a tailored remote-work resume for the platforms you choose. Your work history, education, and credentials stay grounded in facts you provide.</p>
+            <p className="hero-description">Turn your details into a tailored remote-work resume for the platforms you choose. Fictional demo work history, education, and achievements are generated automatically for testing.</p>
             <div className="hero-checks">
               <span><Check size={15} />No writing required</span>
               <span><Check size={15} />No sign-up</span>

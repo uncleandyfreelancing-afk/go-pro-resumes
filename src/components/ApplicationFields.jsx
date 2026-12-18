@@ -69,6 +69,6 @@ export default function ApplicationFields({
         <p className="job-description-note">Actual requirements take priority over generic platform guidance.</p>
       </div>
 
-      <div className="auto-background-note"><p><strong>Truthful resume content.</strong> Add your real employers, schools, credentials, and projects. We tailor wording to the target role, but never invent institutions or qualifications.</p></div>
+      <div className="auto-background-note"><p><strong>Demo resume mode.</strong> Work history, education, achievements, and credentials are auto-generated fictional examples so you can test the resume layout and role tailoring. Do not use these demo claims as your real application history.</p></div>
     </div>;
 }
