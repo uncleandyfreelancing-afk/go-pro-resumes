@@ -67,11 +67,10 @@ export const personalSchema = z.object({
     const age = calculateAge(value);
     return age >= 16 && age <= 100;
   }, 'Enter a date of birth for someone between 16 and 100 years old.'),
-  phone: z.string().trim().transform((value) => value.replace(/[\s().()-]/g, '')).refine((value) => /^(?:\+?254|0)(?:7|1)\d{8}$/.test(value), 'Enter a valid Kenyan mobile number, e.g. 0712345678.').transform((value) => {
+  phone: z.string().trim().min(7, 'Enter the phone number to display on your resume.').max(30).refine((value) => {
     const digits = value.replace(/\D/g, '');
-    const national = digits.startsWith('254') ? digits.slice(3) : digits.slice(1);
-    return `+254${national}`;
-  }),
+    return /^[+\d\s().-]+$/.test(value) && digits.length >= 7 && digits.length <= 15;
+  }, 'Enter a valid contact number to display on your resume.'),
   email: z.string().trim().toLowerCase().email('Enter a valid email address.').max(160),
   linkedin: z.string().trim().max(300).optional().default('').refine((value) => {
     if (!value) return true;

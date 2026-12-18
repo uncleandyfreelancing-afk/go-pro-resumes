@@ -16,6 +16,13 @@ import { clearedSessionCookie, createSessionToken, getSessionUser, hashPassword,
 const idSchema = z.string().uuid();
 const paymentIdSchema = z.string().uuid();
 function validPaymentId(req, res, next) { if (!paymentIdSchema.safeParse(req.params.id).success) return res.status(404).json({ error: 'Payment session not found.' }); next(); }
+function normalizeKenyanPaymentPhone(value) {
+  if (typeof value !== 'string') return null;
+  const digits = value.replace(/\D/g, '');
+  if (!/^(?:254|0)?(?:7|1)\d{8}$/.test(digits)) return null;
+  const national = digits.startsWith('254') ? digits.slice(3) : digits.startsWith('0') ? digits.slice(1) : digits;
+  return `0${national}`;
+}
 const templateSchema = z.enum(TEMPLATES);
 const passwordSchema = z.string().min(8, 'Use at least 8 characters.').max(72, 'Password must be 72 characters or fewer.').regex(/[A-Za-z]/, 'Include at least one letter.').regex(/\d/, 'Include at least one number.');
 const loginSchema = z.object({
@@ -147,6 +154,8 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
     try {
       const parsed = generationInputSchema.safeParse(req.body?.personal);
       if (!parsed.success) return res.status(400).json({ error: 'Please check the highlighted fields.', fields: validationFields(parsed.error) });
+      const paymentPhone = normalizeKenyanPaymentPhone(req.body?.paymentPhone);
+      if (!paymentPhone) return res.status(400).json({ error: 'Enter a valid Kenyan M-Pesa phone number.', fields: { paymentPhone: 'Enter the Kenyan M-Pesa number that should receive the payment prompt.' } });
       const authToken = process.env.PAYHERO_AUTH_TOKEN;
       const channelId = process.env.PAYHERO_CHANNEL_ID;
       if (!authToken || !/^\d+$/.test(channelId || '')) return res.status(503).json({ error: 'PayHero is not configured yet. Please try again later.' });
@@ -159,7 +168,7 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
         headers: { Authorization: authToken, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           amount: expectedAmount,
-          phone_number: `0${parsed.data.phone.slice(4)}`,
+          phone_number: paymentPhone,
           channel_id: Number(channelId),
           provider: 'm-pesa',
           external_reference: `resume-${paymentId}`,

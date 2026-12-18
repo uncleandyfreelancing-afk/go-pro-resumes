@@ -105,7 +105,7 @@ export default function GeneratorApp() {
       let paymentId = sessionStorage.getItem('pendingResumePayment');
       if (!paymentId) {
         const started = await responseJson(await fetch('/api/payments/start', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ personal: form })
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ personal: form, paymentPhone: form.paymentPhone })
         }));
         paymentId = started.paymentId;
         sessionStorage.setItem('pendingResumePayment', paymentId);

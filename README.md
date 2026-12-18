@@ -23,7 +23,7 @@ The generator does not invent employers, schools, degrees, certifications, proje
 
 ## PayHero payments
 
-Resume generation is gated behind a PayHero M-Pesa STK push. The price is **KSh 300 per resume**; selecting multiple platforms charges KSh 300 for each separate platform-specific resume. The backend verifies transaction status, reference, external reference, and exact amount with PayHero before generating. Pending payment data is encrypted in storage and expires with the 24-hour retention period.
+Resume generation is gated behind a PayHero M-Pesa STK push. The price is **KSh 300 per resume**; selecting multiple platforms charges KSh 300 for each separate platform-specific resume. The M-Pesa prompt number is a separate field from the resume contact number and is never included on the resume. The backend verifies transaction status, reference, external reference, and exact amount with PayHero before generating. Pending payment data is encrypted in storage and expires with the 24-hour retention period.
 
 Vercel environment variables required:
 
