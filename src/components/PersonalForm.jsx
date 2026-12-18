@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, CalendarDays, Linkedin, LockKeyhole, Mail, MapPin, Phone, Sparkles, UserRound } from 'lucide-react';
 import ApplicationFields from './ApplicationFields.jsx';
+import { PRICE_PER_RESUME } from '../pricing.js';
 export const emptyForm = {
   fullName: '',
   dob: '',
@@ -128,7 +129,7 @@ export default function PersonalForm({
         <div>
           <span className="eyebrow">START WITH THE ESSENTIALS</span>
           <h2>Tell us about you.</h2>
-          <p>Your details and target platforms. Pay KSh 300 per resume to generate.</p>
+          <p>Your details and target platforms. Pay KSh {PRICE_PER_RESUME} per resume to generate.</p>
         </div>
       </div>
 
@@ -158,7 +159,7 @@ export default function PersonalForm({
       {errors.form && <div className="form-error-banner" role="alert">{errors.form}</div>}
       <button className="generate-button" type="submit" disabled={loading}>
         {loading ? <span className="spinner" /> : null}
-        <span>{loading ? 'Waiting for M-Pesa…' : `Pay KSh ${300 * (values.platforms?.length || 0)} & Generate`}</span>
+        <span>{loading ? 'Waiting for M-Pesa…' : `Pay KSh ${PRICE_PER_RESUME * (values.platforms?.length || 0)} & Generate`}</span>
         {!loading && null}
       </button>
       <div className="form-privacy"><span>M-Pesa payment is confirmed before your resume is generated.</span></div>

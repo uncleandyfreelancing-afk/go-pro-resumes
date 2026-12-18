@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowRight, ArrowUpRight, BadgeCheck, BriefcaseBusiness, Check, Clock3, FileDown, LayoutTemplate, ShieldCheck, Sparkles, WandSparkles } from 'lucide-react';
 import PersonalForm from './PersonalForm.jsx';
+import { PRICE_PER_RESUME } from '../pricing.js';
 import ResumePreview from './ResumePreview.jsx';
 import TemplateThumbnail from './TemplateThumbnail.jsx';
 import { sampleResume, templates } from '../sample.js';
@@ -41,7 +42,7 @@ export default function Home({
               <div className="career-path-icon"></div>
               <div>
                 <strong>One form. 62 remote-work platforms.</strong>
-                <p>KSh 300 per resume. Each selected platform gets its own tailored version.</p>
+                <p>KSh {PRICE_PER_RESUME} per resume. Each selected platform gets its own tailored version.</p>
                 <div className="profession-chips"><span>Outlier</span><span>Appen</span><span>DataAnnotation</span><span>+59 more</span></div>
               </div>
             </div>

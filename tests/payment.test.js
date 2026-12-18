@@ -9,9 +9,10 @@ import { ResumeStore } from '../server/store.js';
 import { validPersonal } from './fixtures.js';
 
 test('PayHero checkout charges per selected resume and generates only after confirmed exact payment', async () => {
-  const env = { token: process.env.PAYHERO_AUTH_TOKEN, channel: process.env.PAYHERO_CHANNEL_ID };
+  const env = { token: process.env.PAYHERO_AUTH_TOKEN, channel: process.env.PAYHERO_CHANNEL_ID, price: process.env.RESUME_PRICE_KES };
   process.env.PAYHERO_AUTH_TOKEN = 'Basic test';
   process.env.PAYHERO_CHANNEL_ID = '16830';
+  process.env.RESUME_PRICE_KES = '50';
   const originalFetch = globalThis.fetch;
   let providerCalls = 0;
   let paymentRequest;
@@ -43,5 +44,6 @@ test('PayHero checkout charges per selected resume and generates only after conf
     globalThis.fetch = originalFetch;
     if (env.token === undefined) delete process.env.PAYHERO_AUTH_TOKEN; else process.env.PAYHERO_AUTH_TOKEN = env.token;
     if (env.channel === undefined) delete process.env.PAYHERO_CHANNEL_ID; else process.env.PAYHERO_CHANNEL_ID = env.channel;
+    if (env.price === undefined) delete process.env.RESUME_PRICE_KES; else process.env.RESUME_PRICE_KES = env.price;
   }
 });

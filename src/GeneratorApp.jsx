@@ -7,6 +7,7 @@ import Studio from './components/Studio.jsx';
 import ResumePreview from './components/ResumePreview.jsx';
 import { emptyForm } from './components/PersonalForm.jsx';
 import { sampleResume, templates } from './sample.js';
+import { PRICE_PER_RESUME } from './pricing.js';
 function Navbar({
   studio,
   onHome,
@@ -79,7 +80,7 @@ function PaymentModal({ amount, phone, setPhone, error, loading, onClose, onPay 
         {error && <p className="field-error" role="alert">{error}</p>}
         <button className="generate-button" type="submit" disabled={loading}>{loading ? <><span className="spinner" /> Sending prompt…</> : `Pay KSh ${amount} & Generate`}</button>
       </form>
-      <small>KSh 300 per resume. You’ll receive an M-Pesa prompt on this number.</small>
+      <small>KSh {PRICE_PER_RESUME} per resume. You’ll receive an M-Pesa prompt on this number.</small>
     </section>
   </div>;
 }
@@ -312,7 +313,7 @@ export default function GeneratorApp() {
       <Navbar studio={view === 'studio'} onHome={() => navigate('/')} onOpenSample={setSampleModal} onEdit={handleEdit} />
       {view === 'home' ? <Home form={form} setForm={setForm} onGenerate={handleGenerate} loading={generating} errors={errors} onOpenSample={setSampleModal} /> : resume ? <Studio resume={resume} variants={resumeVariants} onVariantChange={handleVariantChange} template={template} onTemplate={handleTemplate} onRegenerate={handleRegenerate} onDownload={handleDownload} onEdit={handleEdit} onDelete={handleDelete} regenerating={regenerating} downloading={downloading} /> : null}
       {sampleModal && <SampleModal template={sampleModal} onClose={() => setSampleModal(null)} />}
-      {paymentModal && <PaymentModal amount={300 * (form.platforms?.length || 0)} phone={paymentPhone} setPhone={value => { setPaymentPhone(value); setPaymentPhoneError(''); }} error={paymentPhoneError} loading={generating} onClose={() => setPaymentModal(false)} onPay={handlePaymentConfirm} />}
+      {paymentModal && <PaymentModal amount={PRICE_PER_RESUME * (form.platforms?.length || 0)} phone={paymentPhone} setPhone={value => { setPaymentPhone(value); setPaymentPhoneError(''); }} error={paymentPhoneError} loading={generating} onClose={() => setPaymentModal(false)} onPay={handlePaymentConfirm} />}
       {toast && <div className={`toast toast-${toast.type}`} role="status">{toast.type === 'success' ? null : null}<span>{toast.message}</span><button type="button" onClick={() => setToast(null)} aria-label="Dismiss notification"><X size={15} /></button></div>}
     </div>;
 }

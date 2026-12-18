@@ -13,6 +13,7 @@ import { ResumeStore } from './store.js';
 import { VercelBlobStore } from './blob-store.js';
 import { clearedSessionCookie, createSessionToken, getSessionUser, hashPassword, sessionCookie, verifyPassword } from './auth.js';
 
+const PRICE_PER_RESUME = Number.isInteger(Number(process.env.RESUME_PRICE_KES)) && Number(process.env.RESUME_PRICE_KES) > 0 ? Number(process.env.RESUME_PRICE_KES) : 300;
 const idSchema = z.string().uuid();
 const paymentIdSchema = z.string().uuid();
 function validPaymentId(req, res, next) { if (!paymentIdSchema.safeParse(req.params.id).success) return res.status(404).json({ error: 'Payment session not found.' }); next(); }
@@ -147,7 +148,7 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
   });
 
   app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', platforms: PLATFORM_IDS.length, roles: ROLE_IDS.length, templates: TEMPLATES, aiConfigured: Boolean(process.env.ANTHROPIC_API_KEY) });
+    res.json({ status: 'ok', platforms: PLATFORM_IDS.length, roles: ROLE_IDS.length, templates: TEMPLATES, pricePerResume: PRICE_PER_RESUME, aiConfigured: Boolean(process.env.ANTHROPIC_API_KEY) });
   });
 
   app.post('/api/payments/start', generationLimiter, async (req, res, next) => {
@@ -161,7 +162,7 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
       if (!authToken || !/^\d+$/.test(channelId || '')) return res.status(503).json({ error: 'PayHero is not configured yet. Please try again later.' });
 
       const paymentId = randomUUID();
-      const expectedAmount = parsed.data.platforms.length * 300;
+      const expectedAmount = parsed.data.platforms.length * PRICE_PER_RESUME;
       const payment = await store.createPayment({ id: paymentId, personal: parsed.data, expectedAmount });
       const gatewayResponse = await fetch('https://backend.payhero.co.ke/api/v2/payments', {
         method: 'POST',
@@ -245,7 +246,7 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
   });
 
   app.post('/api/resumes', generationLimiter, (_req, res) => {
-    res.status(402).json({ error: 'Resume generation requires confirmed payment of KSh 300 per resume.' });
+    res.status(402).json({ error: `Resume generation requires confirmed payment of KSh ${PRICE_PER_RESUME} per resume.` });
   });
 
   app.post('/api/resumes/:id/regenerate', validId, generationLimiter, async (req, res, next) => {
