@@ -5,7 +5,6 @@ export const emptyForm = {
   fullName: '',
   dob: '',
   phone: '',
-  paymentPhone: '',
   email: '',
   linkedin: '',
   location: '',
@@ -40,8 +39,6 @@ function validate(values) {
   }
   const resumePhoneDigits = values.phone.replace(/\D/g, '');
   if (!/^[+\d\s().-]+$/.test(values.phone) || resumePhoneDigits.length < 7 || resumePhoneDigits.length > 15) errors.phone = 'Enter a valid contact number to display on your resume.';
-  const paymentPhoneDigits = (values.paymentPhone || '').replace(/\D/g, '');
-  if (!/^(?:254|0)?(?:7|1)\d{8}$/.test(paymentPhoneDigits)) errors.paymentPhone = 'Enter the Kenyan M-Pesa number that should receive the payment prompt.';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) errors.email = 'Enter a valid email address.';
   if (values.linkedin.trim()) {
     try {
@@ -147,7 +144,6 @@ export default function PersonalForm({
             <Field id="dob" label="Date of birth" icon={CalendarDays} type="date" value={values.dob} onChange={update} autoComplete="bday" error={errors.dob} disabled={loading} max={new Date().toISOString().slice(0, 10)} />
             <Field id="phone" label="Resume contact number" icon={Phone} type="tel" value={values.phone} onChange={update} placeholder="+254 712 345 678" autoComplete="tel" hint="SHOWN ON RESUME" error={errors.phone} disabled={loading} />
           </div>
-          <Field id="paymentPhone" label="M-Pesa payment number" icon={Phone} type="tel" value={values.paymentPhone || ''} onChange={update} placeholder="0712 345 678" autoComplete="tel" hint="PAYMENT PROMPT ONLY" error={errors.paymentPhone} disabled={loading} />
           <Field id="email" label="Email address" icon={Mail} type="email" value={values.email} onChange={update} placeholder="you@example.com" autoComplete="email" error={errors.email} disabled={loading} />
           <Field id="linkedin" label="LinkedIn profile" icon={Linkedin} type="url" value={values.linkedin} onChange={update} placeholder="https://www.linkedin.com/in/yourname" autoComplete="url" hint="OPTIONAL" error={errors.linkedin} disabled={loading} />
           <Field id="location" label="Location" icon={MapPin} value={values.location || ''} onChange={update} placeholder="e.g. Austin, TX or Remote" hint="OPTIONAL" error={errors.location} disabled={loading} />

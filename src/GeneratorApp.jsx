@@ -66,6 +66,23 @@ function SampleModal({
       </section>
     </div>;
 }
+function PaymentModal({ amount, phone, setPhone, error, loading, onClose, onPay }) {
+  return <div className="modal-backdrop" role="presentation" onMouseDown={event => { if (event.target === event.currentTarget && !loading) onClose(); }}>
+    <section className="payment-modal" role="dialog" aria-modal="true" aria-labelledby="payment-modal-title">
+      <button className="payment-modal-close" type="button" onClick={onClose} disabled={loading} aria-label="Close payment dialog"><X size={18} /></button>
+      <span className="eyebrow">SECURE M-PESA CHECKOUT</span>
+      <h2 id="payment-modal-title">Where should we send the prompt?</h2>
+      <p>Enter the M-Pesa number you’ll pay from. This number is only used for payment and will not appear on your resume.</p>
+      <form onSubmit={onPay}>
+        <label htmlFor="checkout-phone">M-Pesa phone number</label>
+        <input id="checkout-phone" type="tel" autoComplete="tel" inputMode="tel" placeholder="0712 345 678" value={phone} onChange={event => setPhone(event.target.value)} aria-invalid={Boolean(error)} />
+        {error && <p className="field-error" role="alert">{error}</p>}
+        <button className="generate-button" type="submit" disabled={loading}>{loading ? <><span className="spinner" /> Sending prompt…</> : `Pay KSh ${amount} & Generate`}</button>
+      </form>
+      <small>KSh 300 per resume. You’ll receive an M-Pesa prompt on this number.</small>
+    </section>
+  </div>;
+}
 async function responseJson(response) {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -87,6 +104,9 @@ export default function GeneratorApp() {
   const [regenerating, setRegenerating] = useState(false);
   const [downloading, setDownloading] = useState(false);
   const [sampleModal, setSampleModal] = useState(null);
+  const [paymentModal, setPaymentModal] = useState(false);
+  const [paymentPhone, setPaymentPhone] = useState('');
+  const [paymentPhoneError, setPaymentPhoneError] = useState('');
   const [toast, setToast] = useState(null);
   useEffect(() => {
     if (!toast) return;
@@ -99,13 +119,26 @@ export default function GeneratorApp() {
       behavior: 'instant'
     });
   }
-  async function handleGenerate() {
+  function handleGenerate() {
+    setErrors({});
+    if (sessionStorage.getItem('pendingResumePayment')) { handlePaymentConfirm(); return; }
+    setPaymentPhoneError('');
+    setPaymentModal(true);
+  }
+  async function handlePaymentConfirm(event) {
+    event?.preventDefault();
+    const existingPaymentId = sessionStorage.getItem('pendingResumePayment');
+    if (!existingPaymentId) {
+      const paymentDigits = paymentPhone.replace(/\D/g, '');
+      if (!/^(?:254|0)?(?:7|1)\d{8}$/.test(paymentDigits)) { setPaymentPhoneError('Enter a valid Kenyan M-Pesa number, e.g. 0712 345 678.'); return; }
+    }
+    setPaymentPhoneError('');
     setGenerating(true); setErrors({});
     try {
       let paymentId = sessionStorage.getItem('pendingResumePayment');
       if (!paymentId) {
         const started = await responseJson(await fetch('/api/payments/start', {
-          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ personal: form, paymentPhone: form.paymentPhone })
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ personal: form, paymentPhone })
         }));
         paymentId = started.paymentId;
         sessionStorage.setItem('pendingResumePayment', paymentId);
@@ -125,8 +158,9 @@ export default function GeneratorApp() {
       const data = await responseJson(await fetch(`/api/payments/${paymentId}/generate`, { method: 'POST' }));
       sessionStorage.removeItem('pendingResumePayment');
       const variants = data.resumes || [data.resume];
-      setResumeVariants(variants); setResume(variants[0]); setTemplate(variants[0].template || 'modern'); setView('studio'); scrollTop();
+      setResumeVariants(variants); setResume(variants[0]); setTemplate(variants[0].template || 'modern'); setView('studio'); setPaymentModal(false); scrollTop();
     } catch (error) {
+      setPaymentModal(false);
       setErrors(error.fields || { form: error.message || 'Unable to complete payment. Please try again.' });
     } finally { setGenerating(false); }
   }
@@ -278,6 +312,7 @@ export default function GeneratorApp() {
       <Navbar studio={view === 'studio'} onHome={() => navigate('/')} onOpenSample={setSampleModal} onEdit={handleEdit} />
       {view === 'home' ? <Home form={form} setForm={setForm} onGenerate={handleGenerate} loading={generating} errors={errors} onOpenSample={setSampleModal} /> : resume ? <Studio resume={resume} variants={resumeVariants} onVariantChange={handleVariantChange} template={template} onTemplate={handleTemplate} onRegenerate={handleRegenerate} onDownload={handleDownload} onEdit={handleEdit} onDelete={handleDelete} regenerating={regenerating} downloading={downloading} /> : null}
       {sampleModal && <SampleModal template={sampleModal} onClose={() => setSampleModal(null)} />}
+      {paymentModal && <PaymentModal amount={300 * (form.platforms?.length || 0)} phone={paymentPhone} setPhone={value => { setPaymentPhone(value); setPaymentPhoneError(''); }} error={paymentPhoneError} loading={generating} onClose={() => setPaymentModal(false)} onPay={handlePaymentConfirm} />}
       {toast && <div className={`toast toast-${toast.type}`} role="status">{toast.type === 'success' ? null : null}<span>{toast.message}</span><button type="button" onClick={() => setToast(null)} aria-label="Dismiss notification"><X size={15} /></button></div>}
     </div>;
 }
