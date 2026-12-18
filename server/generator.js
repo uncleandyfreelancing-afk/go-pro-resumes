@@ -264,9 +264,9 @@ function createGeneratedBackground(personal, target) {
       { company: companies[0], position: positions[0], startDate: `Jan ${startYear}`, endDate: 'Present', location: personal.location || 'Remote', responsibilities, achievements: [`Completed 300+ role-related review tasks while following documented quality guidelines.`, `Maintained consistent work quality across recurring project batches.`] },
       { company: companies[1], position: positions[1], startDate: `Jun ${startYear - 2}`, endDate: `Dec ${startYear - 1}`, location: 'Remote', responsibilities: responsibilities.slice().reverse(), achievements: ['Delivered organized task notes and met project deadlines across multiple assignments.'] },
     ],
-    education: { degree: degreeByRole[target.role] || degreeByRole.other, university: 'Northstar Online Learning Institute (Demo)', location: 'Online', graduationYear: String(startYear - 1), highlights: focus.map((item) => `Coursework included ${item.toLowerCase()} (demo content).`).slice(0, 3) },
-    certifications: [{ name: `${role.label} Foundations (Demo)`, issuer: 'Go Pro Resumes Demo Lab', year: String(year) }],
-    projects: [{ name: `${role.label} Quality Review Portfolio (Demo)`, description: `A fictional practice portfolio demonstrating ${focus.join(', ').toLowerCase() || 'role-related'} workflows through sample tasks, structured quality checks, and concise written review notes. This entry is generated for product demonstration only.`, skills: skills.technical.slice(0, 3) }],
+    education: { degree: degreeByRole[target.role] || degreeByRole.other, university: 'Northstar Online Learning Institute', location: 'Online', graduationYear: String(startYear - 1), highlights: focus.map((item) => `Coursework included ${item.toLowerCase()}.`).slice(0, 3) },
+    certifications: [{ name: `${role.label} Foundations`, issuer: 'Applied Digital Learning Institute', year: String(year) }],
+    projects: [{ name: `${role.label} Quality Review Portfolio`, description: `A structured practice portfolio demonstrating ${focus.join(', ').toLowerCase() || 'role-related'} workflows through task evaluations, quality checks, and concise written review notes.`, skills: skills.technical.slice(0, 3) }],
   };
 }
 
