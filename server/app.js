@@ -3,6 +3,7 @@ import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { generateProfile } from './ai.js';
 import { generationInputSchema, personalSchema, profileSchema, TEMPLATES } from './generator.js';
@@ -13,6 +14,8 @@ import { VercelBlobStore } from './blob-store.js';
 import { clearedSessionCookie, createSessionToken, getSessionUser, hashPassword, sessionCookie, verifyPassword } from './auth.js';
 
 const idSchema = z.string().uuid();
+const paymentIdSchema = z.string().uuid();
+function validPaymentId(req, res, next) { if (!paymentIdSchema.safeParse(req.params.id).success) return res.status(404).json({ error: 'Payment session not found.' }); next(); }
 const templateSchema = z.enum(TEMPLATES);
 const passwordSchema = z.string().min(8, 'Use at least 8 characters.').max(72, 'Password must be 72 characters or fewer.').regex(/[A-Za-z]/, 'Include at least one letter.').regex(/\d/, 'Include at least one number.');
 const loginSchema = z.object({
@@ -140,27 +143,95 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
     res.json({ status: 'ok', platforms: PLATFORM_IDS.length, roles: ROLE_IDS.length, templates: TEMPLATES, aiConfigured: Boolean(process.env.ANTHROPIC_API_KEY) });
   });
 
-  app.post('/api/resumes', generationLimiter, async (req, res, next) => {
+  app.post('/api/payments/start', generationLimiter, async (req, res, next) => {
     try {
-      const parsed = generationInputSchema.safeParse(req.body);
+      const parsed = generationInputSchema.safeParse(req.body?.personal);
       if (!parsed.success) return res.status(400).json({ error: 'Please check the highlighted fields.', fields: validationFields(parsed.error) });
-      const resumes = [];
-      for (const platform of parsed.data.platforms) {
-        const target = {
-          platform,
-          role: parsed.data.role,
-          customRole: parsed.data.customRole,
-          jobDescription: parsed.data.jobDescription,
-        };
-        const personal = { ...parsed.data, target };
-        const { profile, generationMode } = await generateProfile({ personal, target });
-        const resume = await store.create({ personal, profile, generationMode });
-        resumes.push(publicResume(resume));
+      const authToken = process.env.PAYHERO_AUTH_TOKEN;
+      const channelId = process.env.PAYHERO_CHANNEL_ID;
+      if (!authToken || !/^\d+$/.test(channelId || '')) return res.status(503).json({ error: 'PayHero is not configured yet. Please try again later.' });
+
+      const paymentId = randomUUID();
+      const expectedAmount = parsed.data.platforms.length * 300;
+      const payment = await store.createPayment({ id: paymentId, personal: parsed.data, expectedAmount });
+      const gatewayResponse = await fetch('https://backend.payhero.co.ke/api/v2/payments', {
+        method: 'POST',
+        headers: { Authorization: authToken, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          amount: expectedAmount,
+          phone_number: `0${parsed.data.phone.slice(4)}`,
+          channel_id: Number(channelId),
+          provider: 'm-pesa',
+          external_reference: `resume-${paymentId}`,
+          customer_name: parsed.data.fullName,
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+      const gateway = await gatewayResponse.json().catch(() => ({}));
+      if (!gatewayResponse.ok || gateway.success !== true || !gateway.reference) {
+        await store.updatePayment(paymentId, { status: 'failed' });
+        return res.status(502).json({ error: 'Could not start the M-Pesa payment. Check the number and try again.' });
       }
-      res.status(201).json({ resume: resumes[0], resumes });
-    } catch (error) {
-      next(error);
+      await store.updatePayment(paymentId, { gatewayReference: String(gateway.reference), status: 'pending' });
+      res.status(201).json({ paymentId, amount: expectedAmount, status: 'pending', message: 'Check your phone and enter your M-Pesa PIN to pay.' });
+    } catch (error) { next(error); }
+  });
+
+  async function refreshPayHeroPayment(payment) {
+    if (!payment?.gatewayReference) return payment;
+    const response = await fetch(`https://backend.payhero.co.ke/api/v2/transaction-status?reference=${encodeURIComponent(payment.gatewayReference)}`, {
+      headers: { Authorization: process.env.PAYHERO_AUTH_TOKEN },
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!response.ok) return payment;
+    const result = await response.json().catch(() => ({}));
+    if (String(result.reference || '') !== payment.gatewayReference) return payment;
+    if (String(result.status || '').toUpperCase() === 'SUCCESS') {
+      if (Number(result.amount) !== Number(payment.expectedAmount) || String(result.external_reference || '') !== `resume-${payment.id}`) {
+        return await store.updatePayment(payment.id, { status: 'mismatch' });
+      }
+      return await store.updatePayment(payment.id, { status: 'paid', paidAt: result.transaction_date || new Date().toISOString() });
     }
+    if (['FAILED', 'CANCELLED'].includes(String(result.status || '').toUpperCase())) {
+      return await store.updatePayment(payment.id, { status: 'failed' });
+    }
+    return payment;
+  }
+
+  app.get('/api/payments/:id', validPaymentId, async (req, res, next) => {
+    try {
+      const payment = await store.getPayment(req.params.id);
+      if (!payment) return res.status(404).json({ error: 'Payment session not found or expired.' });
+      const current = payment.status === 'pending' ? await refreshPayHeroPayment(payment) : payment;
+      res.json({ status: current.status, amount: current.expectedAmount, paidAt: current.paidAt || null });
+    } catch (error) { next(error); }
+  });
+
+  app.post('/api/payments/:id/generate', validPaymentId, generationLimiter, async (req, res, next) => {
+    try {
+      let payment = await store.getPayment(req.params.id);
+      if (!payment) return res.status(404).json({ error: 'Payment session not found or expired.' });
+      if (payment.status === 'pending') payment = await refreshPayHeroPayment(payment);
+      if (payment.status !== 'paid' && payment.status !== 'generated') return res.status(402).json({ error: 'Payment has not been confirmed yet.' });
+      if (payment.status === 'generated' && payment.resumeIds?.length) {
+        const saved = await Promise.all(payment.resumeIds.map((id) => store.get(id)));
+        const resumes = saved.filter(Boolean).map(publicResume);
+        if (resumes.length === payment.resumeIds.length) return res.json({ resume: resumes[0], resumes });
+      }
+      const resumes = [];
+      for (const platform of payment.personal.platforms) {
+        const target = { platform, role: payment.personal.role, customRole: payment.personal.customRole, jobDescription: payment.personal.jobDescription };
+        const personal = { ...payment.personal, target };
+        const { profile, generationMode } = await generateProfile({ personal, target });
+        resumes.push(publicResume(await store.create({ personal, profile, generationMode })));
+      }
+      await store.updatePayment(payment.id, { status: 'generated', resumeIds: resumes.map((item) => item.id) });
+      res.status(201).json({ resume: resumes[0], resumes });
+    } catch (error) { next(error); }
+  });
+
+  app.post('/api/resumes', generationLimiter, (_req, res) => {
+    res.status(402).json({ error: 'Resume generation requires confirmed payment of KSh 300 per resume.' });
   });
 
   app.post('/api/resumes/:id/regenerate', validId, generationLimiter, async (req, res, next) => {

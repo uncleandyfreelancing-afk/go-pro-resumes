@@ -11,7 +11,7 @@ export function makeTarget(overrides = {}) {
 export const validPersonal = {
   fullName: 'Jordan Taylor',
   dob: '1990-06-15',
-  phone: '+1 (555) 010-0199',
+  phone: '0712 345 678',
   email: 'jordan@example.com',
   linkedin: 'https://www.linkedin.com/in/jordan-sample',
   location: 'Austin, TX',

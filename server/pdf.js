@@ -263,9 +263,7 @@ export function createResumePdf({ personal, profile, template = 'modern' }) {
       doc.switchToPage(index);
       doc.moveTo(MARGIN, 750).lineTo(PAGE_WIDTH - MARGIN, 750).lineWidth(0.45).strokeColor('#d9dce3').stroke();
       doc.fillColor('#737986').font('Helvetica').fontSize(7.2).text(
-        generatedBackground
-          ? 'Fictional background and competencies generated for illustration; contact details came from the form.'
-          : 'Tailored draft. User-provided background only; platform targeting does not imply employment or qualifications.',
+        'Tailored resume draft. Verify all details and add only qualifications and experience you can support.',
         MARGIN,
         758,
         { width: CONTENT_WIDTH - 70, lineBreak: false },

@@ -69,8 +69,11 @@ export class VercelBlobStore {
 
   async cleanup() {
     const cutoff = Date.now() - RETENTION_MS;
-    const { blobs } = await list({ prefix: PREFIX, limit: 1000, token: this.token });
-    const expired = blobs.filter((blob) => Date.parse(blob.uploadedAt) < cutoff).map((blob) => blob.pathname);
+    const [resumes, payments] = await Promise.all([
+      list({ prefix: PREFIX, limit: 1000, token: this.token }),
+      list({ prefix: 'payments/', limit: 1000, token: this.token }),
+    ]);
+    const expired = [...resumes.blobs, ...payments.blobs].filter((blob) => Date.parse(blob.uploadedAt) < cutoff).map((blob) => blob.pathname);
     if (expired.length) await del(expired, { token: this.token });
   }
 
@@ -128,6 +131,29 @@ export class VercelBlobStore {
     if (!record) return false;
     await del(this.pathname(id), { token: this.token });
     return true;
+  }
+
+  paymentPath(id) { return `payments/${id}.json`; }
+
+  async createPayment({ id, personal, expectedAmount }) {
+    const record = { id, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), personal: this.encrypt(personal), expectedAmount, status: 'pending', gatewayReference: null, resumeIds: [] };
+    await put(this.paymentPath(id), JSON.stringify(record), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: false, token: this.token });
+    return { ...record, personal };
+  }
+
+  async getPayment(id) {
+    const result = await getBlob(this.paymentPath(id), { access: 'private', token: this.token, useCache: false });
+    if (!result || result.statusCode !== 200) return null;
+    const record = await new Response(result.stream).json();
+    return { ...record, personal: this.decrypt(record.personal) };
+  }
+
+  async updatePayment(id, patch) {
+    const record = await this.getPayment(id);
+    if (!record) return null;
+    const next = { ...record, ...patch, personal: this.encrypt(record.personal), updatedAt: new Date().toISOString() };
+    await put(this.paymentPath(id), JSON.stringify(next), { access: 'private', contentType: 'application/json', addRandomSuffix: false, allowOverwrite: true, token: this.token });
+    return { ...next, personal: record.personal };
   }
 
   sessionSecret() {

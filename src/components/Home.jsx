@@ -31,7 +31,7 @@ export default function Home({
           <div className="hero-copy">
             <div className="hero-badge"><span>AI-POWERED RESUME SAMPLE STUDIO</span><span className="badge-dot" /><span>US EDITION</span></div>
             <h1>Create Your <span>Professional Resume</span> in Seconds.</h1>
-            <p className="hero-description">Turn your details into a tailored remote-work resume for the platforms you choose—complete with an automatically generated fictional background and role-relevant skills.</p>
+            <p className="hero-description">Turn your details into a tailored remote-work resume for the platforms you choose. Your work history, education, and credentials stay grounded in facts you provide.</p>
             <div className="hero-checks">
               <span><Check size={15} />No writing required</span>
               <span><Check size={15} />No sign-up</span>
@@ -41,7 +41,7 @@ export default function Home({
               <div className="career-path-icon"></div>
               <div>
                 <strong>One form. 62 remote-work platforms.</strong>
-                <p>Tailored resumes for AI training, annotation, evaluation, research, and more.</p>
+                <p>KSh 300 per resume. Each selected platform gets its own tailored version.</p>
                 <div className="profession-chips"><span>Outlier</span><span>Appen</span><span>DataAnnotation</span><span>+59 more</span></div>
               </div>
             </div>

@@ -38,7 +38,7 @@ function validate(values) {
     if (Number.isNaN(birth.getTime()) || age < 16 || age > 100) errors.dob = 'Enter a valid date (ages 16–100).';
   }
   const digits = values.phone.replace(/\D/g, '');
-  if (!(digits.length === 10 || digits.length === 11 && digits.startsWith('1'))) errors.phone = 'Enter a valid 10-digit US phone number.';
+  if (!/^(?:254|0)?(?:7|1)\d{8}$/.test(digits)) errors.phone = 'Enter a valid Kenyan mobile number, e.g. 0712345678.';
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) errors.email = 'Enter a valid email address.';
   if (values.linkedin.trim()) {
     try {
@@ -128,7 +128,7 @@ export default function PersonalForm({
         <div>
           <span className="eyebrow">START WITH THE ESSENTIALS</span>
           <h2>Tell us about you.</h2>
-          <p>Your details. Your platforms. Automatic background and skills.</p>
+          <p>Your details and target platforms. Pay KSh 300 per resume to generate.</p>
         </div>
       </div>
 
@@ -142,7 +142,7 @@ export default function PersonalForm({
           <Field id="fullName" label="Full name" icon={UserRound} value={values.fullName} onChange={update} placeholder="e.g. Jordan Taylor" autoComplete="name" error={errors.fullName} disabled={loading} />
           <div className="form-row">
             <Field id="dob" label="Date of birth" icon={CalendarDays} type="date" value={values.dob} onChange={update} autoComplete="bday" error={errors.dob} disabled={loading} max={new Date().toISOString().slice(0, 10)} />
-            <Field id="phone" label="Phone number" icon={Phone} type="tel" value={values.phone} onChange={update} placeholder="(555) 010-0199" autoComplete="tel" error={errors.phone} disabled={loading} />
+            <Field id="phone" label="Phone number" icon={Phone} type="tel" value={values.phone} onChange={update} placeholder="0712 345 678" autoComplete="tel" error={errors.phone} disabled={loading} />
           </div>
           <Field id="email" label="Email address" icon={Mail} type="email" value={values.email} onChange={update} placeholder="you@example.com" autoComplete="email" error={errors.email} disabled={loading} />
           <Field id="linkedin" label="LinkedIn profile" icon={Linkedin} type="url" value={values.linkedin} onChange={update} placeholder="https://www.linkedin.com/in/yourname" autoComplete="url" hint="OPTIONAL" error={errors.linkedin} disabled={loading} />
@@ -158,9 +158,9 @@ export default function PersonalForm({
       {errors.form && <div className="form-error-banner" role="alert">{errors.form}</div>}
       <button className="generate-button" type="submit" disabled={loading}>
         {loading ? <span className="spinner" /> : null}
-        <span>{loading ? 'Creating your sample…' : 'Generate Resume'}</span>
+        <span>{loading ? 'Waiting for M-Pesa…' : `Pay KSh ${300 * (values.platforms?.length || 0)} & Generate`}</span>
         {!loading && null}
       </button>
-      <div className="form-privacy"><span>Encrypted at rest. Automatically deleted after 24 hours.</span></div>
+      <div className="form-privacy"><span>M-Pesa payment is confirmed before your resume is generated.</span></div>
     </form>;
 }

@@ -69,6 +69,6 @@ export default function ApplicationFields({
         <p className="job-description-note">Actual requirements take priority over generic platform guidance.</p>
       </div>
 
-      <div className="auto-background-note"><p><strong>Automatic background and skills.</strong> Work history, education, projects, certifications, and role-relevant competencies are generated automatically as clearly labeled fictional content.</p></div>
+      <div className="auto-background-note"><p><strong>Truthful resume content.</strong> Add your real employers, schools, credentials, and projects. We tailor wording to the target role, but never invent institutions or qualifications.</p></div>
     </div>;
 }

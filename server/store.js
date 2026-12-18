@@ -13,6 +13,8 @@ export class ResumeStore {
     mkdirSync(directory, { recursive: true, mode: 0o700 });
     this.key = this.loadKey();
     this.records = this.loadRecords(this.file, 'resume');
+    this.paymentsFile = path.join(directory, 'payments.json');
+    this.payments = this.loadRecords(this.paymentsFile, 'payment');
     this.users = this.loadRecords(this.usersFile, 'user');
     this.cleanup();
   }
@@ -74,7 +76,10 @@ export class ResumeStore {
         changed = true;
       }
     }
-    if (changed) this.persist();
+    for (const [id, payment] of this.payments) {
+      if (Date.parse(payment.updatedAt) < cutoff) { this.payments.delete(id); changed = true; }
+    }
+    if (changed) { this.persist(); this.persistPayments(); }
   }
 
   create({ personal, profile, generationMode }) {
@@ -145,6 +150,34 @@ export class ResumeStore {
 
   sessionSecret() {
     return this.key;
+  }
+
+  persistPayments() {
+    const temporary = `${this.paymentsFile}.${process.pid}.tmp`;
+    writeFileSync(temporary, JSON.stringify([...this.payments.values()]), { mode: 0o600 });
+    renameSync(temporary, this.paymentsFile);
+    chmodSync(this.paymentsFile, 0o600);
+  }
+
+  async createPayment({ id, personal, expectedAmount }) {
+    const record = { id, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString(), personal: this.encrypt(personal), expectedAmount, status: 'pending', gatewayReference: null, resumeIds: [] };
+    this.payments.set(id, record);
+    this.persistPayments();
+    return { ...record, personal: this.decrypt(record.personal) };
+  }
+
+  async getPayment(id) {
+    const record = this.payments.get(id);
+    if (!record) return null;
+    return { ...record, personal: this.decrypt(record.personal) };
+  }
+
+  async updatePayment(id, patch) {
+    const record = this.payments.get(id);
+    if (!record) return null;
+    Object.assign(record, patch, { updatedAt: new Date().toISOString() });
+    this.persistPayments();
+    return { ...record, personal: this.decrypt(record.personal) };
   }
 
   persistUsers() {

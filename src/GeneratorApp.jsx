@@ -100,31 +100,37 @@ export default function GeneratorApp() {
     });
   }
   async function handleGenerate() {
-    setGenerating(true);
-    setErrors({});
+    setGenerating(true); setErrors({});
     try {
-      const response = await fetch('/api/resumes', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(form)
-      });
-      const data = await responseJson(response);
+      let paymentId = sessionStorage.getItem('pendingResumePayment');
+      if (!paymentId) {
+        const started = await responseJson(await fetch('/api/payments/start', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ personal: form })
+        }));
+        paymentId = started.paymentId;
+        sessionStorage.setItem('pendingResumePayment', paymentId);
+        setToast({ type: 'success', message: `M-Pesa prompt sent. Complete payment of KSh ${started.amount} on your phone.` });
+      }
+      let status = 'pending';
+      for (let attempt = 0; attempt < 100; attempt += 1) {
+        await new Promise(resolve => setTimeout(resolve, 3000));
+        const checked = await responseJson(await fetch(`/api/payments/${paymentId}`));
+        status = checked.status;
+        if (status !== 'pending') break;
+      }
+      if (status !== 'paid' && status !== 'generated') {
+        if (status === 'failed' || status === 'mismatch') sessionStorage.removeItem('pendingResumePayment');
+        throw new Error(status === 'pending' ? 'Payment is still pending. Your payment session is saved; click again to check it.' : 'Payment was not completed. You can retry when ready.');
+      }
+      const data = await responseJson(await fetch(`/api/payments/${paymentId}/generate`, { method: 'POST' }));
+      sessionStorage.removeItem('pendingResumePayment');
       const variants = data.resumes || [data.resume];
-      setResumeVariants(variants);
-      setResume(variants[0]);
-      setTemplate(variants[0].template || 'modern');
-      setView('studio');
-      scrollTop();
+      setResumeVariants(variants); setResume(variants[0]); setTemplate(variants[0].template || 'modern'); setView('studio'); scrollTop();
     } catch (error) {
-      setErrors(error.fields || {
-        form: error.message || 'Unable to connect. Please try again.'
-      });
-    } finally {
-      setGenerating(false);
-    }
+      setErrors(error.fields || { form: error.message || 'Unable to complete payment. Please try again.' });
+    } finally { setGenerating(false); }
   }
+
   async function handleRegenerate() {
     if (!resume) return;
     setRegenerating(true);

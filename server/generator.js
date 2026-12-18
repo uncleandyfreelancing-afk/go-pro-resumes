@@ -67,9 +67,10 @@ export const personalSchema = z.object({
     const age = calculateAge(value);
     return age >= 16 && age <= 100;
   }, 'Enter a date of birth for someone between 16 and 100 years old.'),
-  phone: z.string().trim().transform((value) => value.replace(/[\s().-]/g, '')).refine((value) => /^\+?1?\d{10}$/.test(value), 'Enter a valid 10-digit US phone number.').transform((value) => {
-    const digits = value.replace(/\D/g, '').slice(-10);
-    return `+1 (${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}`;
+  phone: z.string().trim().transform((value) => value.replace(/[\s().()-]/g, '')).refine((value) => /^(?:\+?254|0)(?:7|1)\d{8}$/.test(value), 'Enter a valid Kenyan mobile number, e.g. 0712345678.').transform((value) => {
+    const digits = value.replace(/\D/g, '');
+    const national = digits.startsWith('254') ? digits.slice(3) : digits.slice(1);
+    return `+254${national}`;
   }),
   email: z.string().trim().toLowerCase().email('Enter a valid email address.').max(160),
   linkedin: z.string().trim().max(300).optional().default('').refine((value) => {
@@ -233,69 +234,10 @@ const degreeByRole = {
   other: 'B.A. in Communications',
 };
 
-function createGeneratedBackground(personal, target) {
-  const platform = getPlatform(target.platform);
-  const role = getRole(target.role, target.customRole);
-  const seed = personal.generationSeed || 0;
-  const age = calculateAge(personal.dob);
-  const currentYear = new Date().getUTCFullYear();
-  const birthYear = Number(personal.dob.slice(0, 4));
-  const companies = companyPairs[seed % companyPairs.length];
-  const positions = positionByRole[target.role] || positionByRole.other;
-  const hasExperience = age >= 23;
-  const experience = hasExperience ? [
-    {
-      company: companies[0],
-      position: positions[0],
-      startDate: `Jan ${currentYear - 2}`,
-      endDate: 'Present',
-      location: 'Remote',
-      responsibilities: [
-        `Completed assigned ${role.focus[0]} tasks using detailed written guidelines`,
-        `Documented ${platform.focus[0]} observations and escalated unclear cases`,
-        'Maintained organized records of task decisions and review notes',
-      ],
-      achievements: ['Recognized for consistent attention to detail and dependable task completion'],
-    },
-    {
-      company: companies[1],
-      position: positions[1],
-      startDate: `Jun ${currentYear - 4}`,
-      endDate: `Dec ${currentYear - 2}`,
-      location: 'Remote',
-      responsibilities: [
-        `Supported ${role.focus[1] || role.focus[0]} workflows for remote project teams`,
-        'Checked work for accuracy, consistency, and instruction compliance',
-        'Communicated questions and findings with project coordinators',
-      ],
-      achievements: ['Created a personal checklist that improved review consistency'],
-    },
-  ] : [];
-
-  return {
-    hasExperience,
-    experience,
-    education: {
-      degree: degreeByRole[target.role] || degreeByRole.other,
-      university: ['Northfield State University', 'Cedar Valley College', 'Lakeshore State College'][seed % 3],
-      location: 'United States',
-      graduationYear: String(Math.min(currentYear, birthYear + 22)),
-      highlights: [
-        `Coursework in ${role.focus[0]} and ${role.focus[1] || 'written communication'}`,
-        `Completed a capstone project focused on ${platform.focus[0]}`,
-      ],
-    },
-    certifications: [{
-      name: `${role.label} Foundations`,
-      issuer: seed % 2 ? 'Digital Skills Institute' : 'RemoteWork Academy',
-      year: String(currentYear - 1),
-    }],
-    projects: [{
-      name: `${role.label} Practice Project`,
-      description: `Completed a guided practice project involving ${role.focus.join(', ')}. Documented decisions, checked sources, and reviewed final work for clarity and consistency.`,
-      skills: unique([role.focus[0], platform.focus[0], 'Written communication']).slice(0, 4),
-    }],
-  };
+function createGeneratedBackground() {
+  // Never invent employers, education, credentials, dates, or project history.
+  // When no background is supplied, generate a truthful entry-level draft.
+  return { hasExperience: false, experience: [], education: null, certifications: [], projects: [] };
 }
 
 export function getGeneratedSkills(personal, target, generatedBackground) {
@@ -332,7 +274,7 @@ export function generateLocalProfile({ personal, target = personal.target }) {
   const role = getRole(target.role, target.customRole);
   const providedBackground = hasProvidedBackground(personal.background);
   const background = providedBackground ? personal.background : createGeneratedBackground(personal, target);
-  const generatedBackground = !providedBackground;
+  const generatedBackground = false;
   const skills = getGeneratedSkills(personal, target, generatedBackground);
   const skillPhrase = listSkills(skills);
   const focus = target.jobDescription
@@ -343,14 +285,14 @@ export function generateLocalProfile({ personal, target = personal.target }) {
   let summary;
 
   if (latest) {
-    summary = `${generatedBackground ? 'Fictional ' : ''}${role.label} ${generatedBackground ? 'profile' : 'candidate'} with experience as ${latest.position} at ${latest.company}${skillPhrase ? ` and a background in ${skillPhrase}` : ''}. Seeking to apply that experience to ${focus} work through ${platform.label}.`;
+    summary = `${role.label} with experience as ${latest.position} at ${latest.company}${skillPhrase ? ` and a background in ${skillPhrase}` : ''}. Seeking to apply that experience to ${focus} work through ${platform.label}.`;
   } else {
     const foundation = [
       education ? education.degree : '',
       skillPhrase ? `transferable skills in ${skillPhrase}` : '',
       background.projects.length ? `hands-on project experience in ${background.projects[0].name}` : '',
     ].filter(Boolean).join(' and ');
-    summary = `Entry-level ${generatedBackground ? 'fictional ' : ''}${role.label}${foundation ? ` with ${foundation}` : ''}. Seeking to contribute to ${focus} work through ${platform.label}.`;
+    summary = `Entry-level ${role.label}${foundation ? ` with ${foundation}` : ''}. Seeking to contribute to ${focus} work through ${platform.label}.`;
   }
 
   return profileSchema.parse({
@@ -363,7 +305,7 @@ export function generateLocalProfile({ personal, target = personal.target }) {
     skills,
     certifications: background.certifications,
     projects: background.projects,
-    generatedBackground,
+    generatedBackground: false,
     achievements: background.hasExperience ? background.experience.flatMap((job) => job.achievements).slice(0, 4) : [],
   });
 }
