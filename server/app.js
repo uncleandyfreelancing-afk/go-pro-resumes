@@ -149,6 +149,90 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
     res.json({ user: null });
   });
 
+  app.get('/api/auth/google', (req, res) => {
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+    if (!clientId || !clientSecret) return res.redirect('/login?error=google_not_configured');
+    const proto = req.get('x-forwarded-proto') || (process.env.VERCEL ? 'https' : req.protocol);
+    const redirectUri = `${proto}://${req.get('host')}/api/auth/google/callback`;
+    const state = randomUUID();
+    const secure = Boolean(process.env.VERCEL) || process.env.COOKIE_SECURE === 'true';
+    res.set('Set-Cookie', `gpr_oauth_state=${encodeURIComponent(state)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=600${secure ? '; Secure' : ''}`);
+    const params = new URLSearchParams({
+      client_id: clientId,
+      redirect_uri: redirectUri,
+      response_type: 'code',
+      scope: 'openid email profile',
+      state,
+      prompt: 'select_account',
+    });
+    res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+  });
+
+  app.get('/api/auth/google/callback', async (req, res) => {
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+    const secure = Boolean(process.env.VERCEL) || process.env.COOKIE_SECURE === 'true';
+    const clearState = `gpr_oauth_state=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secure ? '; Secure' : ''}`;
+    try {
+      if (!clientId || !clientSecret) {
+        res.append('Set-Cookie', clearState);
+        return res.redirect('/login?error=google_not_configured');
+      }
+      const code = typeof req.query.code === 'string' ? req.query.code : '';
+      const state = typeof req.query.state === 'string' ? req.query.state : '';
+      const cookies = Object.fromEntries((req.headers.cookie || '').split(';').map((part) => {
+        const index = part.indexOf('=');
+        return index === -1 ? [part.trim(), ''] : [part.slice(0, index).trim(), decodeURIComponent(part.slice(index + 1))];
+      }));
+      if (!code || !state || state !== cookies.gpr_oauth_state) {
+        res.append('Set-Cookie', clearState);
+        return res.redirect('/login?error=google_failed');
+      }
+      const proto = req.get('x-forwarded-proto') || (process.env.VERCEL ? 'https' : req.protocol);
+      const redirectUri = `${proto}://${req.get('host')}/api/auth/google/callback`;
+      const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({
+          code,
+          client_id: clientId,
+          client_secret: clientSecret,
+          redirect_uri: redirectUri,
+          grant_type: 'authorization_code',
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+      const tokenData = await tokenRes.json().catch(() => ({}));
+      if (!tokenRes.ok || !tokenData.access_token) {
+        res.append('Set-Cookie', clearState);
+        return res.redirect('/login?error=google_failed');
+      }
+      const profileRes = await fetch('https://openidconnect.googleapis.com/v1/userinfo', {
+        headers: { Authorization: `Bearer ${tokenData.access_token}` },
+        signal: AbortSignal.timeout(15000),
+      });
+      const profile = await profileRes.json().catch(() => ({}));
+      if (!profileRes.ok || !profile.email || profile.email_verified === false) {
+        res.append('Set-Cookie', clearState);
+        return res.redirect('/login?error=google_failed');
+      }
+      const email = String(profile.email).trim().toLowerCase();
+      const name = String(profile.name || email.split('@')[0]).trim().slice(0, 120) || 'Google User';
+      let user = await store.findUserByEmail(email);
+      if (!user) {
+        const passwordHash = await hashPassword(`${randomUUID()}${randomUUID()}`);
+        user = await store.createUser({ name, email, passwordHash });
+      }
+      res.append('Set-Cookie', clearState);
+      issueSession(res, req, { id: user.id, name: user.name, email: user.email });
+      res.redirect('/app');
+    } catch {
+      res.append('Set-Cookie', clearState);
+      res.redirect('/login?error=google_failed');
+    }
+  });
+
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', platforms: PLATFORM_IDS.length, roles: ROLE_IDS.length, templates: TEMPLATES, pricePerResume: PRICE_PER_RESUME, aiConfigured: Boolean(process.env.ANTHROPIC_API_KEY) });
   });
