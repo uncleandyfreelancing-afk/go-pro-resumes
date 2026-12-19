@@ -1,3 +1,5 @@
+import request from 'supertest';
+
 export function makeTarget(overrides = {}) {
   return {
     platform: 'outlier',
@@ -6,6 +8,20 @@ export function makeTarget(overrides = {}) {
     jobDescription: '',
     ...overrides,
   };
+}
+
+// Most workspace endpoints require a signed-in session. Tests that exercise those
+// routes create an agent, sign up, and reuse the session cookie across requests.
+export async function signedInAgent(app, account = {}) {
+  const agent = request.agent(app);
+  const credentials = {
+    name: 'Jordan Taylor',
+    email: 'jordan@example.com',
+    password: 'SamplePass123',
+    ...account,
+  };
+  await agent.post('/api/auth/signup').send(credentials).expect(201);
+  return agent;
 }
 
 export const validPersonal = {

@@ -111,10 +111,11 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
     res.set('Set-Cookie', sessionCookie(createSessionToken(user, store.sessionSecret()), secure));
   }
 
-  function requireAuth(req, res, next) {
+  // Every workspace action (generate, regenerate, template, pdf, delete) requires a signed-in account.
+  function requireSession(req, res, next) {
     const session = getSessionUser(req, store.sessionSecret());
-    if (!session) return res.status(401).json({ error: 'Please log in or create a free account to build your resume.' });
-    req.user = session;
+    if (!session) return res.status(401).json({ error: 'Please log in or create an account to continue.', code: 'AUTH_REQUIRED' });
+    req.sessionUser = session;
     next();
   }
 
@@ -244,7 +245,7 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
     res.json({ status: 'ok', platforms: PLATFORM_IDS.length, roles: ROLE_IDS.length, templates: TEMPLATES, pricePerResume: PRICE_PER_RESUME, aiConfigured: Boolean(process.env.ANTHROPIC_API_KEY) });
   });
 
-  app.post('/api/payments/start', requireAuth, generationLimiter, async (req, res, next) => {
+  app.post('/api/payments/start', requireSession, generationLimiter, async (req, res, next) => {
     try {
       if (PRICE_PER_RESUME === 0) return res.status(409).json({ error: 'Checkout is disabled while free test mode is active.' });
       const parsed = generationInputSchema.safeParse(req.body?.personal);
@@ -307,7 +308,7 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
     return payment;
   }
 
-  app.get('/api/payments/:id', validPaymentId, async (req, res, next) => {
+  app.get('/api/payments/:id', requireSession, validPaymentId, async (req, res, next) => {
     try {
       const payment = await store.getPayment(req.params.id);
       if (!payment) return res.status(404).json({ error: 'Payment session not found or expired.' });
@@ -316,7 +317,7 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
     } catch (error) { next(error); }
   });
 
-  app.post('/api/payments/:id/generate', validPaymentId, generationLimiter, async (req, res, next) => {
+  app.post('/api/payments/:id/generate', requireSession, validPaymentId, generationLimiter, async (req, res, next) => {
     try {
       let payment = await store.getPayment(req.params.id);
       if (!payment) return res.status(404).json({ error: 'Payment session not found or expired.' });
@@ -339,7 +340,7 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
     } catch (error) { next(error); }
   });
 
-  app.post('/api/resumes', requireAuth, generationLimiter, async (req, res, next) => {
+  app.post('/api/resumes', requireSession, generationLimiter, async (req, res, next) => {
     if (PRICE_PER_RESUME !== 0) return res.status(402).json({ error: `Resume generation requires confirmed payment of KSh ${PRICE_PER_RESUME} per resume.` });
     try {
       const parsed = generationInputSchema.safeParse(req.body);
@@ -355,7 +356,7 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
     } catch (error) { next(error); }
   });
 
-  app.post('/api/resumes/:id/regenerate', validId, generationLimiter, async (req, res, next) => {
+  app.post('/api/resumes/:id/regenerate', requireSession, validId, generationLimiter, async (req, res, next) => {
     try {
       const existing = await store.get(req.params.id);
       let personal = existing?.personal;
@@ -411,7 +412,7 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
     }
   });
 
-  app.patch('/api/resumes/:id/template', validId, async (req, res, next) => {
+  app.patch('/api/resumes/:id/template', requireSession, validId, async (req, res, next) => {
     try {
       const parsed = templateSchema.safeParse(req.body.template);
       if (!parsed.success) return res.status(400).json({ error: 'Choose a valid resume template.' });
@@ -423,7 +424,7 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
     }
   });
 
-  app.post('/api/resumes/:id/pdf', validId, downloadLimiter, async (req, res, next) => {
+  app.post('/api/resumes/:id/pdf', requireSession, validId, downloadLimiter, async (req, res, next) => {
     try {
       const existing = await store.get(req.params.id);
       let personal = existing?.personal;
@@ -454,7 +455,7 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
     }
   });
 
-  app.delete('/api/resumes/:id', validId, async (req, res, next) => {
+  app.delete('/api/resumes/:id', requireSession, validId, async (req, res, next) => {
     try {
       if (!await store.delete(req.params.id)) return res.status(404).json({ error: 'Resume sample not found or already removed.' });
       res.status(204).end();

@@ -4,12 +4,13 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import request from 'supertest';
-import { createApp } from '../server/app.js';
-import { ResumeStore } from '../server/store.js';
-import { validPersonal, signedIn } from './fixtures.js';
+import { signedInAgent, validPersonal } from './fixtures.js';
 import { PLATFORM_IDS } from '../server/data/platforms.js';
 
 delete process.env.ANTHROPIC_API_KEY;
+process.env.RESUME_PRICE_KES = '0';
+const { createApp } = await import('../server/app.js');
+const { ResumeStore } = await import('../server/store.js');
 
 const personal = { ...validPersonal, platforms: ['outlier', 'appen'] };
 
@@ -27,7 +28,8 @@ function binaryParser(response, callback) {
 
 test('multi-platform generation, regeneration, template, PDF, and delete workflow', async () => {
   const { app, directory } = setup();
-  const created = await (await signedIn(app)).post('/api/resumes').send(personal).expect(201);
+  const agent = await signedInAgent(app);
+  const created = await agent.post('/api/resumes').send(personal).expect(201);
   assert.equal(created.body.resumes.length, 2);
   const [outlier, appen] = created.body.resumes;
   assert.equal(outlier.personal.target.platform, 'outlier');
@@ -42,15 +44,15 @@ test('multi-platform generation, regeneration, template, PDF, and delete workflo
   assert.doesNotMatch(storedText, /Jordan Taylor/);
   assert.doesNotMatch(storedText, /jordan@example\.com/);
 
-  const regenerated = await request(app).post(`/api/resumes/${outlier.id}/regenerate`).expect(200);
+  const regenerated = await agent.post(`/api/resumes/${outlier.id}/regenerate`).expect(200);
   assert.equal(regenerated.body.resume.personal.target.platform, 'outlier');
   assert.equal(regenerated.body.resume.profile.professionId, 'ai-response-evaluator');
   assert.deepEqual(regenerated.body.resume.personal, { ...outlier.personal, generationSeed: 1 });
 
-  await request(app).patch(`/api/resumes/${outlier.id}/template`).send({ template: 'technical' }).expect(200, { template: 'technical' });
-  await request(app).patch(`/api/resumes/${outlier.id}/template`).send({ template: 'unknown' }).expect(400);
+  await agent.patch(`/api/resumes/${outlier.id}/template`).send({ template: 'technical' }).expect(200, { template: 'technical' });
+  await agent.patch(`/api/resumes/${outlier.id}/template`).send({ template: 'unknown' }).expect(400);
 
-  const pdf = await request(app)
+  const pdf = await agent
     .post(`/api/resumes/${outlier.id}/pdf`)
     .send({ template: 'creative', resume: regenerated.body.resume })
     .buffer(true)
@@ -60,17 +62,18 @@ test('multi-platform generation, regeneration, template, PDF, and delete workflo
   assert.equal(pdf.body.subarray(0, 5).toString(), '%PDF-');
   assert.match(pdf.headers['content-disposition'], /outlier/);
 
-  await request(app).delete(`/api/resumes/${outlier.id}`).expect(204);
-  await request(app).post(`/api/resumes/${outlier.id}/regenerate`).expect(404);
+  await agent.delete(`/api/resumes/${outlier.id}`).expect(204);
+  await agent.post(`/api/resumes/${outlier.id}/regenerate`).expect(404);
 });
 
 test('serverless fallback preserves target, background, and PDF export after storage loss', async () => {
   const { app } = setup();
-  const created = await (await signedIn(app)).post('/api/resumes').send({ ...personal, platforms: ['outlier'] }).expect(201);
+  const agent = await signedInAgent(app);
+  const created = await agent.post('/api/resumes').send({ ...personal, platforms: ['outlier'] }).expect(201);
   const original = created.body.resume;
-  await request(app).delete(`/api/resumes/${original.id}`).expect(204);
+  await agent.delete(`/api/resumes/${original.id}`).expect(204);
 
-  const regenerated = await request(app)
+  const regenerated = await agent
     .post(`/api/resumes/${original.id}/regenerate`)
     .send({ personal: original.personal, template: 'executive' })
     .expect(200);
@@ -79,8 +82,8 @@ test('serverless fallback preserves target, background, and PDF export after sto
   assert.equal(regenerated.body.resume.template, 'executive');
 
   const replacement = regenerated.body.resume;
-  await request(app).delete(`/api/resumes/${replacement.id}`).expect(204);
-  const pdf = await request(app)
+  await agent.delete(`/api/resumes/${replacement.id}`).expect(204);
+  const pdf = await agent
     .post(`/api/resumes/${replacement.id}/pdf`)
     .send({ template: 'modern', resume: replacement })
     .buffer(true)
@@ -91,6 +94,7 @@ test('serverless fallback preserves target, background, and PDF export after sto
 
 test('legacy saved resumes regenerate with their supplied background preserved', async () => {
   const { app, store } = setup();
+  const agent = await signedInAgent(app);
   const legacyPersonal = {
     fullName: 'Jordan Taylor', dob: '1990-06-15', phone: '+1 (555) 010-0199', email: 'jordan@example.com', linkedin: '',
     skills: { core: ['Writing'], technical: ['Excel'], tools: [] },
@@ -105,7 +109,7 @@ test('legacy saved resumes regenerate with their supplied background preserved',
     achievements: ['Maintained consistent quality'],
   };
   const saved = await store.create({ personal: legacyPersonal, profile: legacyProfile, generationMode: 'builtin' });
-  const regenerated = await request(app).post(`/api/resumes/${saved.id}/regenerate`).expect(200);
+  const regenerated = await agent.post(`/api/resumes/${saved.id}/regenerate`).expect(200);
   assert.equal(regenerated.body.resume.profile.experience[0].company, 'Provided Employer');
   assert.deepEqual(regenerated.body.resume.profile.experience[0].achievements, ['Maintained consistent quality']);
   assert.equal(regenerated.body.resume.profile.education.graduationYear, '2020');
@@ -114,7 +118,8 @@ test('legacy saved resumes regenerate with their supplied background preserved',
 
 test('API returns field-level errors and does not create invalid records', async () => {
   const { app, store } = setup();
-  const response = await (await signedIn(app)).post('/api/resumes').send({ ...personal, platforms: [], email: 'bad', phone: '12', linkedin: 'https://example.com/in/test' }).expect(400);
+  const agent = await signedInAgent(app);
+  const response = await agent.post('/api/resumes').send({ ...personal, platforms: [], email: 'bad', phone: '12', linkedin: 'https://example.com/in/test' }).expect(400);
   assert.ok(response.body.fields.email);
   assert.ok(response.body.fields.phone);
   assert.ok(response.body.fields.linkedin);

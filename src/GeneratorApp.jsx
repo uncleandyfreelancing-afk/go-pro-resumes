@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { AlertCircle, ArrowRight, CheckCircle2, FlaskConical, LogOut, UserRound, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from './auth.jsx';
+import AuthGate from './components/AuthGate.jsx';
 import Home from './components/Home.jsx';
 import Studio from './components/Studio.jsx';
 import ResumePreview from './components/ResumePreview.jsx';
@@ -89,6 +90,7 @@ async function responseJson(response) {
   if (!response.ok) {
     const error = new Error(data.error || 'The request could not be completed.');
     error.fields = data.fields;
+    error.code = data.code;
     error.status = response.status;
     throw error;
   }
@@ -97,6 +99,7 @@ async function responseJson(response) {
 export default function GeneratorApp() {
   const { setUser } = useAuth();
   const navigate = useNavigate();
+  const { user, loading: authLoading } = useAuth();
   const [view, setView] = useState('home');
   const [form, setForm] = useState(emptyForm);
   const [errors, setErrors] = useState({});
@@ -116,6 +119,16 @@ export default function GeneratorApp() {
     const timeout = setTimeout(() => setToast(null), 4500);
     return () => clearTimeout(timeout);
   }, [toast]);
+
+  // If the session expires mid-session, send the visitor back to the sign-in wall.
+  function handleAuthError(error) {
+    if (error?.status === 401 || error?.code === 'AUTH_REQUIRED') {
+      setErrors({});
+      navigate('/login', { replace: true });
+      return true;
+    }
+    return false;
+  }
   function scrollTop() {
     window.scrollTo({
       top: 0,
@@ -131,7 +144,7 @@ export default function GeneratorApp() {
       const variants = data.resumes || [data.resume];
       setResumeVariants(variants); setResume(variants[0]); setTemplate(variants[0].template || 'modern'); setView('studio'); scrollTop();
     } catch (error) {
-      if (error.status === 401) { setUser(null); return; }
+      if (handleAuthError(error)) return;
       setErrors(error.fields || { form: error.message || 'Unable to generate the resume. Please try again.' });
     } finally { setGenerating(false); }
   }
@@ -178,6 +191,7 @@ export default function GeneratorApp() {
       setResumeVariants(variants); setResume(variants[0]); setTemplate(variants[0].template || 'modern'); setView('studio'); setPaymentModal(false); scrollTop();
     } catch (error) {
       setPaymentModal(false);
+      if (handleAuthError(error)) return;
       setErrors(error.fields || { form: error.message || 'Unable to complete payment. Please try again.' });
     } finally { setGenerating(false); }
   }
@@ -205,6 +219,7 @@ export default function GeneratorApp() {
         message: `New ${data.resume.profile.title} draft created. Your details were preserved.`
       });
     } catch (error) {
+      if (handleAuthError(error)) return;
       setToast({
         type: 'error',
         message: error.message
@@ -235,7 +250,8 @@ export default function GeneratorApp() {
         })
       });
       await responseJson(response);
-    } catch {
+    } catch (error) {
+      if (handleAuthError(error)) return;
       setToast({
         type: 'error',
         message: 'Template changed in the preview, but could not be saved. Download will still use your selection.'
@@ -273,6 +289,7 @@ export default function GeneratorApp() {
         message: 'Your US Letter PDF is ready. Check your downloads.'
       });
     } catch (error) {
+      if (handleAuthError(error)) return;
       setToast({
         type: 'error',
         message: error.message || 'PDF download failed. Please try again.'
@@ -319,6 +336,7 @@ export default function GeneratorApp() {
         message: 'Stored resume and personal details deleted.'
       });
     } catch (error) {
+      if (handleAuthError(error)) return;
       setToast({
         type: 'error',
         message: error.message
@@ -326,8 +344,10 @@ export default function GeneratorApp() {
     }
   }
   return <div className="app">
-      <Navbar studio={view === 'studio'} onHome={() => navigate('/')} onOpenSample={setSampleModal} onEdit={handleEdit} />
-      {view === 'home' ? <Home form={form} setForm={setForm} onGenerate={handleGenerate} loading={generating} errors={errors} onOpenSample={setSampleModal} /> : resume ? <Studio resume={resume} variants={resumeVariants} onVariantChange={handleVariantChange} template={template} onTemplate={handleTemplate} onRegenerate={handleRegenerate} onDownload={handleDownload} onEdit={handleEdit} onDelete={handleDelete} regenerating={regenerating} downloading={downloading} /> : null}
+      {!user && !authLoading ? <AuthGate onAuthenticated={() => undefined} /> : <>
+        <Navbar studio={view === 'studio'} onHome={() => navigate('/')} onOpenSample={setSampleModal} onEdit={handleEdit} />
+        {view === 'home' ? <Home form={form} setForm={setForm} onGenerate={handleGenerate} loading={generating} errors={errors} onOpenSample={setSampleModal} /> : resume ? <Studio resume={resume} variants={resumeVariants} onVariantChange={handleVariantChange} template={template} onTemplate={handleTemplate} onRegenerate={handleRegenerate} onDownload={handleDownload} onEdit={handleEdit} onDelete={handleDelete} regenerating={regenerating} downloading={downloading} /> : null}
+      </>}
       {sampleModal && <SampleModal template={sampleModal} onClose={() => setSampleModal(null)} />}
       {paymentModal && <PaymentModal amount={PRICE_PER_RESUME * (form.platforms?.length || 0)} phone={paymentPhone} setPhone={value => { setPaymentPhone(value); setPaymentPhoneError(''); }} error={paymentPhoneError} loading={generating} onClose={() => setPaymentModal(false)} onPay={handlePaymentConfirm} />}
       {toast && <div className={`toast toast-${toast.type}`} role="status">{toast.type === 'success' ? null : null}<span>{toast.message}</span><button type="button" onClick={() => setToast(null)} aria-label="Dismiss notification"><X size={15} /></button></div>}

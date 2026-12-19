@@ -32,9 +32,9 @@ export default function LandingPage() {
             <p>Build a polished, professional US resume sample in seconds. Choose your style, explore a unique career story, and download a beautifully formatted PDF.</p>
             <div className="landing-hero-actions">
               <Link className="landing-primary-cta" to={user ? '/app' : '/login'}>Start building — it’s free</Link>
-              <Link className="landing-secondary-cta" to="/app">Try the generator</Link>
+              <Link className="landing-secondary-cta" to={user ? '/app' : '/login'}>Try the generator</Link>
             </div>
-            <div className="landing-trust"><span><Check size={14} />No credit card</span><span><Check size={14} />Guest access</span><span><Check size={14} />Instant PDF</span></div>
+            <div className="landing-trust"><span><Check size={14} />No credit card</span><span><Check size={14} />Free account</span><span><Check size={14} />Instant PDF</span></div>
             <div className="landing-professions"><span>Built for 62 remote-work platforms, from AI training and annotation to research and transcription.</span></div>
           </div>
           <div className="landing-visual">
@@ -76,7 +76,7 @@ export default function LandingPage() {
 
         <section className="landing-how page-shell" id="how-it-works">
           <div className="section-heading centered-heading"><span className="eyebrow">HOW IT WORKS</span><h2>Three steps to your next resume.</h2></div>
-          <div className="landing-how-grid"><article><span>01</span><h3>Create your account</h3><p>Sign up securely, log in, or continue as a guest. No credit card required.</p></article><article><span>02</span><h3>Add the essentials</h3><p>Share your name, contact details, birth date, and optional LinkedIn profile.</p></article><article><span>03</span><h3>Generate and download</h3><p>Explore your sample, switch templates, regenerate, and export your PDF.</p></article></div>
+          <div className="landing-how-grid"><article><span>01</span><h3>Create your account</h3><p>Sign up securely with your email, or continue with Google. No credit card required.</p></article><article><span>02</span><h3>Add the essentials</h3><p>Share your name, contact details, birth date, and optional LinkedIn profile.</p></article><article><span>03</span><h3>Generate and download</h3><p>Explore your sample, switch templates, regenerate, and export your PDF.</p></article></div>
         </section>
 
         <section className="landing-bottom-cta page-shell"><div><span className="eyebrow">READY WHEN YOU ARE</span><h2>Your next resume starts here.</h2><p>Automatic background. 62 platforms. Separate tailored resumes.</p></div><Link className="landing-primary-cta" to={user ? '/app' : '/login'}>Create my resume</Link></section>

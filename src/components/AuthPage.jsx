@@ -133,7 +133,7 @@ export default function AuthPage() {
             </svg>
             <span>Continue with Google</span>
           </a>
-                    <p className="auth-switch-copy">{mode === 'login' ? 'New to Go Pro Resumes?' : 'Already have an account?'} <button type="button" onClick={() => switchMode(mode === 'login' ? 'signup' : 'login')}>{mode === 'login' ? 'Create an account' : 'Log in'}</button></p>
+          <p className="auth-switch-copy">{mode === 'login' ? 'New to Go Pro Resumes?' : 'Already have an account?'} <button type="button" onClick={() => switchMode(mode === 'login' ? 'signup' : 'login')}>{mode === 'login' ? 'Create an account' : 'Log in'}</button></p>
           <div className="auth-security"><span>Passwords are hashed with scrypt. Sessions use secure HttpOnly cookies.</span></div>
         </div>
       </main>

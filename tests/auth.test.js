@@ -4,8 +4,11 @@ import { mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import request from 'supertest';
-import { createApp } from '../server/app.js';
-import { ResumeStore } from '../server/store.js';
+import { signedInAgent, validPersonal } from './fixtures.js';
+
+process.env.RESUME_PRICE_KES = '0';
+const { createApp } = await import('../server/app.js');
+const { ResumeStore } = await import('../server/store.js');
 
 const account = { name: 'Jordan Taylor', email: 'jordan@example.com', password: 'SamplePass123' };
 
@@ -48,10 +51,21 @@ test('authentication validates email, name, and password strength', async () => 
   assert.equal((await request(app).get('/api/auth/me')).body.user, null);
 });
 
-test('resume creation requires a signed-in account', async () => {
+test('workspace endpoints require a signed-in session', async () => {
   const { app } = setup();
-  const { validPersonal } = await import('./fixtures.js');
-  const denied = await request(app).post('/api/resumes').send(validPersonal).expect(401);
-  assert.match(denied.body.error, /log in/i);
-  await request(app).post('/api/payments/start').send({ personal: validPersonal, paymentPhone: '0712345678' }).expect(401);
+  const personal = validPersonal;
+
+  const blocked = await request(app).post('/api/resumes').send(personal).expect(401);
+  assert.equal(blocked.body.code, 'AUTH_REQUIRED');
+  assert.match(blocked.body.error, /log in or create an account/i);
+
+  await request(app).post('/api/resumes/00000000-0000-4000-8000-000000000000/regenerate').expect(401);
+  await request(app).patch('/api/resumes/00000000-0000-4000-8000-000000000000/template').send({ template: 'modern' }).expect(401);
+  await request(app).post('/api/resumes/00000000-0000-4000-8000-000000000000/pdf').send({}).expect(401);
+  await request(app).delete('/api/resumes/00000000-0000-4000-8000-000000000000').expect(401);
+  await request(app).post('/api/payments/start').send({ personal, paymentPhone: '0712345678' }).expect(401);
+
+  const agent = await signedInAgent(app);
+  const created = await agent.post('/api/resumes').send(personal).expect(201);
+  assert.ok(created.body.resume.id);
 });
