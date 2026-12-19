@@ -203,7 +203,111 @@ const companyPairs = [
   ['Cedarline Research Group', 'Willow Data Collective'],
   ['Clearpath Remote Solutions', 'Juniper Online Services'],
   ['Bluebird Review Partners', 'Copperleaf Digital Works'],
+  ['Meridian Data Operations', 'Harborview Research Partners'],
+  ['Silveroak Content Systems', 'Alder Creek Analytics'],
+  ['Redwood Language Studio', 'Pebblebrook Digital'],
+  ['Crestline Evaluation Group', 'Maplewood Information Services'],
+  ['Bayside Knowledge Works', 'Stonegate Media Review'],
+  ['Riverbend Digital Ops', 'Oakridge Research Desk'],
+  ['Sunridge Content Partners', 'Meadowlark Data Studio'],
+  ['Pinecrest Remote Teams', 'Foxglove Editorial Services'],
+  ['Ironwood Quality Systems', 'Larkspur Research Collective'],
+  ['Westbrook Language Labs', 'Fernwood Digital Review'],
+  ['Beacon Hill Data Group', 'Brookside Content Ops'],
+  ['Kestrel Information Partners', 'Alderbrook Digital Studio'],
 ];
+
+const universityPool = [
+  { name: 'Midwest State University', location: 'Chicago, IL' },
+  { name: 'Pacific Coast University', location: 'Portland, OR' },
+  { name: 'Lakeview College of Arts & Sciences', location: 'Minneapolis, MN' },
+  { name: 'Oakmont University', location: 'Columbus, OH' },
+  { name: 'Blue Ridge State College', location: 'Asheville, NC' },
+  { name: 'Heartland Technical Institute', location: 'Kansas City, MO' },
+  { name: 'Evergreen Distance University', location: 'Seattle, WA' },
+  { name: 'Southgate University', location: 'Austin, TX' },
+  { name: 'Summit Valley College', location: 'Denver, CO' },
+  { name: 'Chesapeake Open University', location: 'Baltimore, MD' },
+  { name: 'Great Lakes Polytechnic', location: 'Ann Arbor, MI' },
+  { name: 'Sunbelt State University', location: 'Phoenix, AZ' },
+  { name: 'Hudson Valley College', location: 'Albany, NY' },
+  { name: 'Cascade College of Technology', location: 'Tacoma, WA' },
+];
+
+const certIssuers = [
+  'Applied Digital Learning Institute',
+  'Open Data & AI Standards Academy',
+  'Global Remote Work Consortium',
+  'National Institute for Digital Literacy',
+  'Center for Applied Information Studies',
+  'Editorial & Quality Assurance Guild',
+  'Modern Workforce Credentials Board',
+  'Online Research Professionals Association',
+  'Digital Content Standards Council',
+  'Tech & Language Skills Institute',
+];
+
+const startMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct'];
+const prevStartMonths = ['Feb', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep'];
+const prevEndMonths = ['Nov', 'Dec', 'Jan', 'Mar', 'Apr'];
+
+const achievementsByRole = {
+  'ai-trainer': [
+    'Reviewed 450+ prompt-response pairs monthly with 97% rubric alignment.',
+    'Reduced revision cycles by 22% through clearer evidence-based rationale notes.',
+    'Flagged edge-case hallucination patterns that improved team review guidelines.',
+  ],
+  'ai-data-annotator': [
+    'Labeled 6,000+ text and metadata records with 98.4% inter-annotator agreement.',
+    'Identified taxonomy edge cases early, cutting batch rework by 18%.',
+    'Consistently completed weekly annotation queues ahead of schedule.',
+  ],
+  'ai-response-evaluator': [
+    'Evaluated 500+ model outputs per month across accuracy, tone, and instruction following.',
+    'Achieved 96%+ calibration scores during bi-weekly senior auditor reviews.',
+    'Authored concise rubric clarifications adopted by peer reviewers.',
+  ],
+  'search-engine-evaluator': [
+    'Assessed 1,200+ search query and result sets monthly with high relevance accuracy.',
+    'Maintained consistent rating quality across local, informational, and transactional intents.',
+    'Summarized recurring ranking issues in weekly quality digests.',
+  ],
+  'content-moderator': [
+    'Processed 350+ daily submissions while maintaining 98% policy-decision accuracy.',
+    'Reduced escalation turnaround time by 20% with clear case documentation.',
+    'Supported onboarding checks for new reviewers on updated policy categories.',
+  ],
+  'online-researcher': [
+    'Verified 800+ data points across primary and secondary sources with full citations.',
+    'Shortened brief turnaround times by 25% using standardized research templates.',
+    'Flagged outdated or conflicting records before final client delivery.',
+  ],
+  transcriptionist: [
+    'Delivered 99%+ accuracy transcripts across multi-speaker interviews and meetings.',
+    'Maintained consistent turnaround times within 24–48 hour project windows.',
+    'Standardized speaker labels and formatting across recurring audio series.',
+  ],
+  'data-collection-specialist': [
+    'Collected and validated 4,500+ structured records with under 1% error rate.',
+    'Improved dataset completeness by cross-checking missing fields before handoff.',
+    'Documented source exceptions clearly to streamline downstream QA.',
+  ],
+  'image-video-annotator': [
+    'Completed 5,000+ bounding box, segmentation, and timestamp annotations per quarter.',
+    'Sustained 97.8% QA pass rates across complex visual edge cases.',
+    'Escalated ambiguous frames with concise adjudication notes.',
+  ],
+  'virtual-assistant': [
+    'Coordinated calendars, task trackers, and inbox triage for 3+ concurrent projects.',
+    'Reduced missed follow-ups by introducing structured weekly status checklists.',
+    'Prepared crisp summary briefs and organized shared cloud folders.',
+  ],
+  other: [
+    'Completed 400+ structured remote tasks while maintaining 97% QA pass rate.',
+    'Delivered clear documentation and met 99% of assigned project deadlines.',
+    'Helped identify workflow gaps and suggested practical checklist improvements.',
+  ],
+};
 
 const positionByRole = {
   'ai-trainer': ['AI Content Reviewer', 'Writing and Evaluation Assistant'],
@@ -234,12 +338,13 @@ const degreeByRole = {
 };
 
 function createGeneratedBackground(personal, target) {
-  // This mode is for fictional demos and resume-layout testing only. Generated claims
-  // are conspicuously marked as demo content in the resume UI and must not be presented as real credentials.
   const role = getRole(target.role, target.customRole);
   const positions = positionByRole[target.role] || positionByRole.other;
-  const seed = Number(personal.generationSeed || 0);
-  const companies = companyPairs[(target.role.length + target.platform.length + seed) % companyPairs.length];
+  const seed = Math.abs(Number(personal.generationSeed || 0));
+  const hash = seed + target.role.length * 7 + target.platform.length * 13 + (personal.fullName || '').length * 3;
+  const companies = companyPairs[hash % companyPairs.length];
+  const university = universityPool[(hash * 5 + 3) % universityPool.length];
+  const issuer = certIssuers[(hash * 3 + 1) % certIssuers.length];
   const focus = role.focus.slice(0, 3);
   const responsibilitiesByRole = {
     'ai-trainer': ['Reviewed AI-generated answers for relevance, clarity, and factual consistency.', 'Compared alternative responses against written quality guidelines.', 'Recorded concise evidence-based feedback for content improvement.'],
@@ -255,17 +360,22 @@ function createGeneratedBackground(personal, target) {
     other: ['Completed structured remote project tasks using written guidelines.', 'Maintained accurate records and communicated task progress.', 'Reviewed work for completeness before submission.'],
   };
   const responsibilities = responsibilitiesByRole[target.role] || responsibilitiesByRole.other;
+  const roleAchievements = achievementsByRole[target.role] || achievementsByRole.other;
   const year = new Date().getUTCFullYear();
-  const startYear = year - 3 - (seed % 3);
+  const startYear = year - 2 - (hash % 3);
+  const prevStartYear = startYear - 2 - (hash % 2);
+  const startMonth = startMonths[hash % startMonths.length];
+  const prevStartMonth = prevStartMonths[(hash + 2) % prevStartMonths.length];
+  const prevEndMonth = prevEndMonths[(hash + 1) % prevEndMonths.length];
   const skills = getGeneratedSkills(personal, target, true);
   return {
     hasExperience: true,
     experience: [
-      { company: companies[0], position: positions[0], startDate: `Jan ${startYear}`, endDate: 'Present', location: personal.location || 'Remote', responsibilities, achievements: [`Completed 300+ role-related review tasks while following documented quality guidelines.`, `Maintained consistent work quality across recurring project batches.`] },
-      { company: companies[1], position: positions[1], startDate: `Jun ${startYear - 2}`, endDate: `Dec ${startYear - 1}`, location: 'Remote', responsibilities: responsibilities.slice().reverse(), achievements: ['Delivered organized task notes and met project deadlines across multiple assignments.'] },
+      { company: companies[0], position: positions[0], startDate: `${startMonth} ${startYear}`, endDate: 'Present', location: personal.location || 'Remote', responsibilities, achievements: roleAchievements.slice(0, 2) },
+      { company: companies[1], position: positions[1], startDate: `${prevStartMonth} ${prevStartYear}`, endDate: `${prevEndMonth} ${startYear - 1}`, location: 'Remote', responsibilities: responsibilities.slice().reverse(), achievements: [roleAchievements[2]] },
     ],
-    education: { degree: degreeByRole[target.role] || degreeByRole.other, university: 'Northstar Online Learning Institute', location: 'Online', graduationYear: String(startYear - 1), highlights: focus.map((item) => `Coursework included ${item.toLowerCase()}.`).slice(0, 3) },
-    certifications: [{ name: `${role.label} Foundations`, issuer: 'Applied Digital Learning Institute', year: String(year) }],
+    education: { degree: degreeByRole[target.role] || degreeByRole.other, university: university.name, location: university.location, graduationYear: String(prevStartYear), highlights: focus.map((item) => `Relevant coursework in ${item.toLowerCase()}.`).slice(0, 3) },
+    certifications: [{ name: `${role.label} Foundations`, issuer, year: String(year - (hash % 2)) }],
     projects: [{ name: `${role.label} Quality Review Portfolio`, description: `A structured practice portfolio demonstrating ${focus.join(', ').toLowerCase() || 'role-related'} workflows through task evaluations, quality checks, and concise written review notes.`, skills: skills.technical.slice(0, 3) }],
   };
 }
