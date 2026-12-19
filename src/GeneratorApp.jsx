@@ -33,7 +33,7 @@ function Navbar({
           <button className="nav-cta" type="button" onClick={studio ? onEdit : () => document.getElementById('generator')?.scrollIntoView({
           behavior: 'smooth',
           block: 'center'
-        })}>{studio ? 'Edit details' : 'Create a sample'}</button>
+        })}>{studio ? 'Edit details' : 'Create Resume'}</button>
         </div>
       </nav>
     </header>;
