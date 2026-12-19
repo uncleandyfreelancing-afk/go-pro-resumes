@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, CalendarDays, Linkedin, LockKeyhole, Mail, MapPin, Phone, Sparkles, UserRound } from 'lucide-react';
+import { BriefcaseBusiness, CalendarDays, Linkedin, Mail, MapPin, Phone, UserRound } from 'lucide-react';
 import ApplicationFields from './ApplicationFields.jsx';
+import ProfessionalExperienceFields from './ProfessionalExperienceFields.jsx';
 import { PRICE_PER_RESUME } from '../pricing.js';
 export const emptyForm = {
   fullName: '',
@@ -51,6 +52,12 @@ function validate(values) {
   }
   if (!values.platforms?.length) errors.platforms = 'Select at least one remote work platform.';
   if (values.role === 'other' && values.customRole.trim().length < 2) errors.customRole = 'Enter the remote role you are targeting.';
+  if (values.background?.hasExperience) {
+    const jobs = values.background.experience || [];
+    if (!jobs.length || jobs.some(job => job.company.trim().length < 2 || job.position.trim().length < 2)) {
+      errors.background = 'Add an employer or client and job title for every professional experience entry.';
+    }
+  }
   return errors;
 }
 function Field({
@@ -95,14 +102,17 @@ export default function PersonalForm({
     jobDescription: values.jobDescription || ''
   };
   useEffect(() => {
-    if (serverErrors.platforms || serverErrors.customRole || serverErrors.jobDescription) setActiveTab('application');
+    if (serverErrors.background) setActiveTab('experience');
+    else if (serverErrors.platforms || serverErrors.customRole || serverErrors.jobDescription) setActiveTab('application');
   }, [serverErrors]);
   async function handleSubmit(event) {
     event.preventDefault();
     const nextErrors = validate(values);
     setLocalErrors(nextErrors);
     if (Object.keys(nextErrors).length) {
-      if (nextErrors.platforms || nextErrors.customRole) setActiveTab('application');else setActiveTab('personal');
+      if (nextErrors.background) setActiveTab('experience');
+      else if (nextErrors.platforms || nextErrors.customRole) setActiveTab('application');
+      else setActiveTab('personal');
       return;
     }
     await onSubmit();
@@ -136,6 +146,7 @@ export default function PersonalForm({
       <div className="form-tabs" role="tablist" aria-label="Resume input sections">
         <button id="personal-tab" type="button" role="tab" aria-selected={activeTab === 'personal'} aria-controls="personal-panel" className={activeTab === 'personal' ? 'active' : ''} onClick={() => setActiveTab('personal')}>Personal</button>
         <button id="application-tab" type="button" role="tab" aria-selected={activeTab === 'application'} aria-controls="application-panel" className={activeTab === 'application' ? 'active' : ''} onClick={() => setActiveTab('application')}>Application{applicationValues.platforms.length > 0 && <span className="skill-tab-count">{applicationValues.platforms.length}</span>}</button>
+        <button id="experience-tab" type="button" role="tab" aria-selected={activeTab === 'experience'} aria-controls="experience-panel" className={activeTab === 'experience' ? 'active' : ''} onClick={() => setActiveTab('experience')}><BriefcaseBusiness size={13} />Experience{values.background?.hasExperience && <span className="skill-tab-count">{values.background.experience?.length || 0}</span>}</button>
       </div>
 
       {activeTab === 'personal' && <div id="personal-panel" role="tabpanel" aria-labelledby="personal-tab">
@@ -154,6 +165,10 @@ export default function PersonalForm({
 
       {activeTab === 'application' && <div id="application-panel" role="tabpanel" aria-labelledby="application-tab" className="application-panel">
         <ApplicationFields values={applicationValues} onChange={updateApplication} errors={errors} disabled={loading} />
+      </div>}
+
+      {activeTab === 'experience' && <div id="experience-panel" role="tabpanel" aria-labelledby="experience-tab">
+        <ProfessionalExperienceFields values={values} onChange={updateApplication} disabled={loading} error={errors.background} />
       </div>}
 
       {errors.form && <div className="form-error-banner" role="alert">{errors.form}</div>}

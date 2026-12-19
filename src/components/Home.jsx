@@ -32,7 +32,7 @@ export default function Home({
           <div className="hero-copy">
             <div className="hero-badge"><span>AI-POWERED RESUME SAMPLE STUDIO</span><span className="badge-dot" /><span>US EDITION</span></div>
             <h1>Create Your <span>Professional Resume</span> in Seconds.</h1>
-            <p className="hero-description">Turn your details into a tailored remote-work resume for the platforms you choose. Fictional demo work history, education, and achievements are generated automatically for testing.</p>
+            <p className="hero-description">Turn your details into a tailored remote-work resume for the platforms you choose. Add up to four real work roles, or explore a clearly labeled fictional background for testing.</p>
             <div className="hero-checks">
               <span><Check size={15} />No writing required</span>
               <span><Check size={15} />No sign-up</span>
@@ -104,7 +104,7 @@ export default function Home({
         <div className="steps-grid">
           <article className="step-card">
             <span className="step-number">01</span><div className="step-icon"></div>
-            <h3>Add your essentials</h3><p>Name, birth date, phone, email, and an optional LinkedIn URL. That’s all we need.</p>
+            <h3>Add your essentials</h3><p>Name, birth date, phone, email, and an optional LinkedIn URL. Add real professional experience whenever you are ready.</p>
           </article>
           <article className="step-card featured-step">
             <span className="step-number">02</span><div className="step-icon"></div>
