@@ -134,11 +134,6 @@ const ResumeDocument = forwardRef(function ResumeDocument({
           </div>
         </section>}
       </main>
-
-      <footer className="resume-footer">
-        <span>{resume.id === 'sample' ? 'Fully fictional example. All contact and career details are invented.' : isGeneratedSample ? 'Fictional background and competencies generated for illustration; contact details came from your form.' : 'Tailored draft. User-provided background only; platform targeting does not imply employment or qualifications.'}</span>
-        <span>US LETTER</span>
-      </footer>
     </article>;
 });
 export default ResumeDocument;
