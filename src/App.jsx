@@ -21,7 +21,7 @@ function RequireAuth({ children }) {
   const { user, loading } = useAuth();
   const location = useLocation();
   if (loading) return <div className="auth-gate-loading" role="status" aria-label="Checking your session"><span className="large-spinner" /></div>;
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname, notice: 'Log in or create a free account to build your resume.' }} />;
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   return children;
 }
 export default function App() {
