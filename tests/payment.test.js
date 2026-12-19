@@ -6,7 +6,7 @@ import path from 'node:path';
 import request from 'supertest';
 import { createApp } from '../server/app.js';
 import { ResumeStore } from '../server/store.js';
-import { validPersonal } from './fixtures.js';
+import { validPersonal, signedIn } from './fixtures.js';
 
 test('PayHero checkout charges per selected resume and generates only after confirmed exact payment', async () => {
   const env = { token: process.env.PAYHERO_AUTH_TOKEN, channel: process.env.PAYHERO_CHANNEL_ID, price: process.env.RESUME_PRICE_KES };
@@ -28,12 +28,12 @@ test('PayHero checkout charges per selected resume and generates only after conf
     const store = new ResumeStore(mkdtempSync(path.join(tmpdir(), 'resume-pay-test-')));
     const app = createApp({ store });
     const personal = { ...validPersonal, platforms: ['outlier', 'appen'] };
-    const started = await request(app).post('/api/payments/start').send({ personal, paymentPhone: '0799 876 543' }).expect(201);
+    const started = await (await signedIn(app)).post('/api/payments/start').send({ personal, paymentPhone: '0799 876 543' }).expect(201);
     assert.equal(started.body.amount, 600);
     assert.equal(paymentRequest.amount, 600);
     assert.equal(paymentRequest.phone_number, '0799876543');
     assert.equal(paymentRequest.channel_id, 16830);
-    assert.equal((await request(app).post('/api/resumes').send(personal)).status, 402);
+    assert.equal((await (await signedIn(app)).post('/api/resumes').send(personal)).status, 402);
     const status = await request(app).get(`/api/payments/${started.body.paymentId}`).expect(200);
     assert.equal(status.body.status, 'paid');
     const generated = await request(app).post(`/api/payments/${started.body.paymentId}/generate`).expect(201);

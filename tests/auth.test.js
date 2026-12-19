@@ -47,3 +47,11 @@ test('authentication validates email, name, and password strength', async () => 
   assert.ok(response.body.fields.password);
   assert.equal((await request(app).get('/api/auth/me')).body.user, null);
 });
+
+test('resume creation requires a signed-in account', async () => {
+  const { app } = setup();
+  const { validPersonal } = await import('./fixtures.js');
+  const denied = await request(app).post('/api/resumes').send(validPersonal).expect(401);
+  assert.match(denied.body.error, /log in/i);
+  await request(app).post('/api/payments/start').send({ personal: validPersonal, paymentPhone: '0712345678' }).expect(401);
+});

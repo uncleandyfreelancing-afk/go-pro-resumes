@@ -4,7 +4,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import request from 'supertest';
-import { validPersonal } from './fixtures.js';
+import { validPersonal, signedIn } from './fixtures.js';
 
 process.env.RESUME_PRICE_KES = '0';
 const { createApp } = await import('../server/app.js');
@@ -15,8 +15,8 @@ test('zero-price mode generates resume directly and disables PayHero checkout', 
   const app = createApp({ store });
   const health = await request(app).get('/api/health').expect(200);
   assert.equal(health.body.pricePerResume, 0);
-  const generated = await request(app).post('/api/resumes').send(validPersonal).expect(201);
+  const generated = await (await signedIn(app)).post('/api/resumes').send(validPersonal).expect(201);
   assert.equal(generated.body.resume.personal.fullName, validPersonal.fullName);
   assert.equal(generated.body.resumes.length, 1);
-  await request(app).post('/api/payments/start').send({ personal: validPersonal, paymentPhone: '0712345678' }).expect(409);
+  await (await signedIn(app)).post('/api/payments/start').send({ personal: validPersonal, paymentPhone: '0712345678' }).expect(409);
 });

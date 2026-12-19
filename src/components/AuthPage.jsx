@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, FileDown, LayoutTemplate, LockKeyhole, Mail, ShieldCheck, Sparkles, UserRound, WandSparkles } from 'lucide-react';
 import { useAuth } from '../auth.jsx';
 export default function AuthPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const notice = location.state?.notice;
   const {
     user,
     setUser
@@ -112,6 +114,7 @@ export default function AuthPage() {
             <h2>{mode === 'login' ? 'Log in to your account.' : 'Create your account.'}</h2>
             <p>{mode === 'login' ? 'Enter your details to continue to your workspace.' : 'One account. Every template. Endless possibilities.'}</p>
           </div>
+          {notice && <div className="auth-notice" role="status"><LockKeyhole size={15} /><span>{notice}</span></div>}
           <form onSubmit={submit} noValidate>
             {mode === 'signup' && <div className={`auth-field ${errors.name ? 'has-error' : ''}`}><label htmlFor="auth-name">Full name</label><div className="auth-input"><UserRound size={17} /><input id="auth-name" name="name" value={form.name} onChange={update} placeholder="Jordan Taylor" autoComplete="name" disabled={loading} /></div>{errors.name && <p>{errors.name}</p>}</div>}
             <div className={`auth-field ${errors.email ? 'has-error' : ''}`}><label htmlFor="auth-email">Email address</label><div className="auth-input"><Mail size={17} /><input id="auth-email" name="email" type="email" value={form.email} onChange={update} placeholder="you@example.com" autoComplete="email" disabled={loading} /></div>{errors.email && <p>{errors.email}</p>}</div>
@@ -130,8 +133,7 @@ export default function AuthPage() {
             </svg>
             <span>Continue with Google</span>
           </a>
-          <Link className="guest-button" to="/app">Continue as guest</Link>
-          <p className="auth-switch-copy">{mode === 'login' ? 'New to Go Pro Resumes?' : 'Already have an account?'} <button type="button" onClick={() => switchMode(mode === 'login' ? 'signup' : 'login')}>{mode === 'login' ? 'Create an account' : 'Log in'}</button></p>
+                    <p className="auth-switch-copy">{mode === 'login' ? 'New to Go Pro Resumes?' : 'Already have an account?'} <button type="button" onClick={() => switchMode(mode === 'login' ? 'signup' : 'login')}>{mode === 'login' ? 'Create an account' : 'Log in'}</button></p>
           <div className="auth-security"><span>Passwords are hashed with scrypt. Sessions use secure HttpOnly cookies.</span></div>
         </div>
       </main>

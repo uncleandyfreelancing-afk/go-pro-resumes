@@ -16,7 +16,10 @@ const personal = validPersonal;
 test('Vercel rewrite handler preserves health and nested resume routes', async () => {
   await request(handler).get('/api/index?path=health').expect(200);
 
-  const created = await request(handler)
+  await request(handler).post('/api/index?path=resumes').send(personal).expect(401);
+  const agent = request.agent(handler);
+  await agent.post('/api/index?path=auth/signup').send({ name: 'Test User', email: 'vercel@example.com', password: 'SamplePass123' }).expect(201);
+  const created = await agent
     .post('/api/index?path=resumes')
     .send(personal)
     .expect(201);

@@ -1,6 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
-import { AuthProvider } from './auth.jsx';
+import { AuthProvider, useAuth } from './auth.jsx';
 import LandingPage from './components/LandingPage.jsx';
 import AuthPage from './components/AuthPage.jsx';
 import GeneratorApp from './GeneratorApp.jsx';
@@ -17,6 +17,13 @@ function RouteScroll() {
   }, [pathname]);
   return null;
 }
+function RequireAuth({ children }) {
+  const { user, loading } = useAuth();
+  const location = useLocation();
+  if (loading) return <div className="auth-gate-loading" role="status" aria-label="Checking your session"><span className="large-spinner" /></div>;
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname, notice: 'Log in or create a free account to build your resume.' }} />;
+  return children;
+}
 export default function App() {
   return <BrowserRouter>
       <AuthProvider>
@@ -25,7 +32,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<AuthPage />} />
-          <Route path="/app" element={<GeneratorApp />} />
+          <Route path="/app" element={<RequireAuth><GeneratorApp /></RequireAuth>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AuthProvider>

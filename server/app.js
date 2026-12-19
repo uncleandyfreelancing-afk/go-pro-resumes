@@ -111,6 +111,13 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
     res.set('Set-Cookie', sessionCookie(createSessionToken(user, store.sessionSecret()), secure));
   }
 
+  function requireAuth(req, res, next) {
+    const session = getSessionUser(req, store.sessionSecret());
+    if (!session) return res.status(401).json({ error: 'Please log in or create a free account to build your resume.' });
+    req.user = session;
+    next();
+  }
+
   app.get('/api/auth/me', (req, res) => {
     const session = getSessionUser(req, store.sessionSecret());
     res.json({ user: session ? { id: session.sub, email: session.email, name: session.name } : null });
@@ -237,7 +244,7 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
     res.json({ status: 'ok', platforms: PLATFORM_IDS.length, roles: ROLE_IDS.length, templates: TEMPLATES, pricePerResume: PRICE_PER_RESUME, aiConfigured: Boolean(process.env.ANTHROPIC_API_KEY) });
   });
 
-  app.post('/api/payments/start', generationLimiter, async (req, res, next) => {
+  app.post('/api/payments/start', requireAuth, generationLimiter, async (req, res, next) => {
     try {
       if (PRICE_PER_RESUME === 0) return res.status(409).json({ error: 'Checkout is disabled while free test mode is active.' });
       const parsed = generationInputSchema.safeParse(req.body?.personal);
@@ -332,7 +339,7 @@ export function createApp({ store = process.env.BLOB_READ_WRITE_TOKEN ? new Verc
     } catch (error) { next(error); }
   });
 
-  app.post('/api/resumes', generationLimiter, async (req, res, next) => {
+  app.post('/api/resumes', requireAuth, generationLimiter, async (req, res, next) => {
     if (PRICE_PER_RESUME !== 0) return res.status(402).json({ error: `Resume generation requires confirmed payment of KSh ${PRICE_PER_RESUME} per resume.` });
     try {
       const parsed = generationInputSchema.safeParse(req.body);

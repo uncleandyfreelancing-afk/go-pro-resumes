@@ -56,3 +56,12 @@ export const experiencedPersonal = {
     },
   },
 };
+
+export async function signedIn(app, email = 'tester@example.com') {
+  const { default: request } = await import('supertest');
+  const agent = request.agent(app);
+  const credentials = { email, password: 'SamplePass123' };
+  const created = await agent.post('/api/auth/signup').send({ name: 'Test User', ...credentials });
+  if (created.status === 409) await agent.post('/api/auth/login').send(credentials);
+  return agent;
+}

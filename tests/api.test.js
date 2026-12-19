@@ -6,7 +6,7 @@ import path from 'node:path';
 import request from 'supertest';
 import { createApp } from '../server/app.js';
 import { ResumeStore } from '../server/store.js';
-import { validPersonal } from './fixtures.js';
+import { validPersonal, signedIn } from './fixtures.js';
 import { PLATFORM_IDS } from '../server/data/platforms.js';
 
 delete process.env.ANTHROPIC_API_KEY;
@@ -27,7 +27,7 @@ function binaryParser(response, callback) {
 
 test('multi-platform generation, regeneration, template, PDF, and delete workflow', async () => {
   const { app, directory } = setup();
-  const created = await request(app).post('/api/resumes').send(personal).expect(201);
+  const created = await (await signedIn(app)).post('/api/resumes').send(personal).expect(201);
   assert.equal(created.body.resumes.length, 2);
   const [outlier, appen] = created.body.resumes;
   assert.equal(outlier.personal.target.platform, 'outlier');
@@ -66,7 +66,7 @@ test('multi-platform generation, regeneration, template, PDF, and delete workflo
 
 test('serverless fallback preserves target, background, and PDF export after storage loss', async () => {
   const { app } = setup();
-  const created = await request(app).post('/api/resumes').send({ ...personal, platforms: ['outlier'] }).expect(201);
+  const created = await (await signedIn(app)).post('/api/resumes').send({ ...personal, platforms: ['outlier'] }).expect(201);
   const original = created.body.resume;
   await request(app).delete(`/api/resumes/${original.id}`).expect(204);
 
@@ -114,7 +114,7 @@ test('legacy saved resumes regenerate with their supplied background preserved',
 
 test('API returns field-level errors and does not create invalid records', async () => {
   const { app, store } = setup();
-  const response = await request(app).post('/api/resumes').send({ ...personal, platforms: [], email: 'bad', phone: '12', linkedin: 'https://example.com/in/test' }).expect(400);
+  const response = await (await signedIn(app)).post('/api/resumes').send({ ...personal, platforms: [], email: 'bad', phone: '12', linkedin: 'https://example.com/in/test' }).expect(400);
   assert.ok(response.body.fields.email);
   assert.ok(response.body.fields.phone);
   assert.ok(response.body.fields.linkedin);

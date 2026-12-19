@@ -35,7 +35,7 @@ export default function Home({
             <p className="hero-description">Turn your details into a tailored remote-work resume for the platforms you choose. Add up to four real work roles, or explore a clearly labeled fictional background for testing.</p>
             <div className="hero-checks">
               <span><Check size={15} />No writing required</span>
-              <span><Check size={15} />No sign-up</span>
+              <span><Check size={15} />Free account</span>
               <span><Check size={15} />Instant PDF</span>
             </div>
             <div className="career-path-card">

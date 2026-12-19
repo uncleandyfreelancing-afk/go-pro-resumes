@@ -89,11 +89,13 @@ async function responseJson(response) {
   if (!response.ok) {
     const error = new Error(data.error || 'The request could not be completed.');
     error.fields = data.fields;
+    error.status = response.status;
     throw error;
   }
   return data;
 }
 export default function GeneratorApp() {
+  const { setUser } = useAuth();
   const navigate = useNavigate();
   const [view, setView] = useState('home');
   const [form, setForm] = useState(emptyForm);
@@ -129,6 +131,7 @@ export default function GeneratorApp() {
       const variants = data.resumes || [data.resume];
       setResumeVariants(variants); setResume(variants[0]); setTemplate(variants[0].template || 'modern'); setView('studio'); scrollTop();
     } catch (error) {
+      if (error.status === 401) { setUser(null); return; }
       setErrors(error.fields || { form: error.message || 'Unable to generate the resume. Please try again.' });
     } finally { setGenerating(false); }
   }
