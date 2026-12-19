@@ -11,7 +11,8 @@ test('automatic background is restored and labeled without the word sample', () 
   assert.ok(profile.education);
   assert.ok(profile.projects.length > 0);
   assert.ok(profile.certifications.length > 0);
-  assert.match(profile.summary, /^Fictional AI Response Evaluator/);
+  assert.match(profile.summary, /^AI Response Evaluator/);
+  assert.doesNotMatch(profile.summary, /^Fictional/);
   assert.doesNotMatch(profile.summary, /sample/i);
   assert.match(profile.summary, /Outlier/);
   assert.ok(profile.skills.core.includes('fact-checking'));
@@ -22,6 +23,22 @@ test('regeneration changes the generated fictional employer set', () => {
   const second = generateLocalProfile({ personal: { ...validPersonal, generationSeed: 1 }, target: makeTarget() });
   assert.notEqual(first.experience[0].company, second.experience[0].company);
   assert.equal(second.generatedBackground, true);
+});
+
+test('generated experience includes three distinct roles, employers, dates, and achievements', () => {
+  const profile = generateLocalProfile({ personal: validPersonal, target: makeTarget() });
+  assert.equal(profile.experience.length, 3);
+  assert.equal(new Set(profile.experience.map((job) => job.company)).size, 3);
+  assert.equal(new Set(profile.experience.map((job) => job.position)).size, 3);
+  for (const job of profile.experience) {
+    assert.ok(job.responsibilities.length >= 3, 'each role lists responsibilities');
+    assert.ok(job.achievements.length >= 1, 'each role lists achievements');
+    assert.match(job.startDate, /^[A-Z][a-z]{2} \d{4}$/, 'start dates read like Jan 2023');
+    assert.ok(job.location, 'each role has a location');
+  }
+  assert.equal(profile.certifications.length, 2);
+  assert.equal(profile.projects.length, 2);
+  assert.ok(profile.education.university && profile.education.university.length > 3);
 });
 
 test('experienced profiles preserve every supplied employer, achievement, and certification', () => {
