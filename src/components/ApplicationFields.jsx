@@ -68,7 +68,5 @@ export default function ApplicationFields({
         <textarea id="job-description" value={values.jobDescription} onChange={event => onChange('jobDescription', event.target.value)} placeholder="Paste the actual job description to prioritize its requirements over generic platform guidance…" rows={5} maxLength={10000} disabled={disabled} />
         <p className="job-description-note">Actual requirements take priority over generic platform guidance.</p>
       </div>
-
-      <div className="auto-background-note"><p><strong>Demo resume mode.</strong> Work history, education, achievements, and credentials are auto-generated fictional examples so you can test the resume layout and role tailoring. Do not use these demo claims as your real application history.</p></div>
     </div>;
 }
