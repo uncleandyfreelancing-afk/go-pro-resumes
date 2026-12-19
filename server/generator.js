@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { getPlatform, getRole, PLATFORM_IDS, ROLE_IDS } from './data/platforms.js';
+import { US_SCHOOLS } from './data/us-schools.js';
 
 export const TEMPLATES = ['modern', 'corporate', 'minimalist', 'executive', 'technical', 'creative'];
 
@@ -369,7 +370,7 @@ function createGeneratedBackground(personal, target) {
   const seed = Math.abs(Number(personal.generationSeed || 0));
   const hash = seed + target.role.length * 7 + target.platform.length * 13 + (personal.fullName || '').length * 3;
   const companies = companyPairs[hash % companyPairs.length];
-  const university = universityPool[(hash * 5 + 3) % universityPool.length];
+  const university = US_SCHOOLS[(hash * 5 + 3) % US_SCHOOLS.length];
   const issuer = certIssuers[(hash * 3 + 1) % certIssuers.length];
   const focus = role.focus.slice(0, 3);
   const responsibilitiesByRole = {
