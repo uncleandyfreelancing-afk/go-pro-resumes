@@ -126,7 +126,7 @@ export default function Home({
 
       <footer className="site-footer page-shell">
         <div className="footer-brand"><img className="footer-logo" src="/logo.png" alt="Go Pro Resumes" /></div>
-        <p>Fictional resume samples for design, testing, and inspiration.</p>
+        <p>Support: <a href="mailto:uncleandyfreelancing@gmail.com">uncleandyfreelancing@gmail.com</a></p>
         <span>Personal details expire after 24 hours.</span>
       </footer>
     </main>;

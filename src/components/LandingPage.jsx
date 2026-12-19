@@ -82,6 +82,6 @@ export default function LandingPage() {
         <section className="landing-bottom-cta page-shell"><div><span className="eyebrow">READY WHEN YOU ARE</span><h2>Your next resume starts here.</h2><p>Automatic background. 62 platforms. Separate tailored resumes.</p></div><Link className="landing-primary-cta" to={user ? '/app' : '/login'}>Create my resume</Link></section>
       </main>
 
-      <footer className="site-footer page-shell"><div className="footer-brand"><img className="footer-logo" src="/logo.png" alt="Go Pro Resumes" /></div><p>Fictional resume samples for design, testing, and inspiration.</p><span>Personal details expire after 24 hours.</span></footer>
+      <footer className="site-footer page-shell"><div className="footer-brand"><img className="footer-logo" src="/logo.png" alt="Go Pro Resumes" /></div><p>Support: <a href="mailto:uncleandyfreelancing@gmail.com">uncleandyfreelancing@gmail.com</a></p><span>Personal details expire after 24 hours.</span></footer>
     </div>;
 }
